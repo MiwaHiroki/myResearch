@@ -93,7 +93,11 @@
   // 項の間（Enter）は段落の間と同じだけ空け、項の中の改行（shift+Enter）は `\` で書く。
   // 記号は文字の0.6倍の大きさにし、少し上げて行の中央に合わせる（Google Slides の見た目）。
   set list(
-    marker: (text(size: 0.6em, baseline: -0.15em)[●], text(size: 0.6em, baseline: -0.15em)[○]),
+    // 記号は和文フォントから採る（Segoe UI の「●」は小さく、Google Slides の見た目と違うため）。
+    marker: (
+      text(font: "Yu Gothic UI", size: 0.6em, baseline: -0.15em)[●],
+      text(font: "Yu Gothic UI", size: 0.6em, baseline: -0.15em)[○],
+    ),
     indent: 6pt,
     body-indent: 17pt,
     spacing: para-gap,
