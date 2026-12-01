@@ -102,10 +102,13 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 | 文字の背景を薄い赤で塗る | `#hl[強調]` |
 | 空の行を1行入れる | `#blank` |
 | 数式 | `$y_c = (sum_i y_i D_i) / (sum_i D_i)$` |
+| 範囲の記号「~」（半角） | `\~`（`~` だけだと空白になる） |
+| 表 | `#tbl(columns: 3, align: (left, right, right), header: ([案], [外れ値], [振幅]), [直す前], [26], [32])` |
 | 記号 `*` `#` `_` `$` `\` そのもの | 前に `\` を付ける（`\*`） |
 
 - 1つの段落は、途中で改行せずに1行で書く。ソースの改行は、日本語の文字の間でも空白になるためである。
 - 数式の書き方が分からなければ、Claude に LaTeX の書き方で伝えて、書き換えてもらう。
+- 表は `tbl` で書く。縦の線は無く、横の線は一番上・見出しの下・一番下が太い。見出しは中央揃えで、本文の揃え方は `align:` に列ごとに渡す。
 
 例（11/17 の8ページ目に近い形）：
 
@@ -220,7 +223,7 @@ Typst で作った回のスライドは、その回の `.typ` から `#slide(...
 2. 全体の設定：`progress-slides`
 3. 位置の指定：`at`、`_resolve`
 4. 強調の図形：`mark-oval` などと `draw`
-5. 文字の飾り：`hl`、`note`、`blank`
+5. 文字の飾り：`hl`、`note`、`blank`、表：`tbl`
 6. 図：`fig-at`、`fig`
 7. 図の配置の型：`cell-left` など
 8. スライド：`title-slide`、`slide`、`blank-slide`、`copied-slide`
@@ -270,7 +273,8 @@ Typst で作った回のスライドは、その回の `.typ` から `#slide(...
 | 段落の間、段落の中の行の送り | `para-gap`、`line-gap` |
 | 図の下のファイル名の大きさ・色 | `caption-size`、`caption-color` |
 | 強調の図形の色、線の太さ | `mark-color`、`thin`・`medium`・`thick` |
-| フォント | `fonts` |
+| フォント（今は Segoe UI と Yu Gothic UI） | `fonts` |
+| 表の横線の太さ | `table-rule-thick`、`table-rule-thin` |
 | 箇条書きの記号と字下げ | `progress-slides` の中の `set list(...)` |
 | 図の範囲の上端・下端の既定値 | `cell-left` などの引数の既定値、`fig-bottom` |
 | タイトルの位置・下の線 | `slide` の中の `at(...)` |

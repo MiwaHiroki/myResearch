@@ -51,7 +51,10 @@
 #let line-gap = 0.32em
 #let para-gap = 0.32em + 6pt
 
-#let fonts = ("BIZ UDPGothic",)
+// フォントは、VS Code の画面の標準のもの（欧文 Segoe UI、和文 Yu Gothic UI）にする。
+// 前に使っていた BIZ UDPゴシックは、半角の「~」が行の中央でなく上寄りに出るため（2026-12-01 ユーザーの決定）。
+// 欧文の字は Segoe UI から、Segoe UI に無い字（和文・全角の記号）は Yu Gothic UI から採る。
+#let fonts = ("Segoe UI", "Yu Gothic UI")
 
 // ───────── 全体の設定 ─────────
 
@@ -206,6 +209,33 @@
 
 // 空の行を1行入れる（Google Slides で何も書かずに Enter を押したときと同じ）。
 #let blank = v(1.32 * body-size)
+
+// ───────── 表 ─────────
+
+#let table-rule-thick = 1.5pt // 表の一番上・見出しの下・一番下の横線
+#let table-rule-thin = 0.5pt // 本文の行の間の横線
+
+// 表を作る。縦の線は引かず、横の線は一番上・見出しの下・一番下を太く、本文の行の間を細くする。
+// 見出しは中央揃え。本文の揃え方は `align:` に列ごとに渡す（既定は左揃え）。文字は 16pt。
+//   #tbl(columns: 3, align: (left, right, right),
+//     header: ([案], [外れ値], [|振幅|>1]),
+//     [直す前], [26], [32],
+//   )
+#let tbl(columns: auto, align: left, header: (), ..cells) = {
+  let n = if type(columns) == int { columns } else { columns.len() }
+  let col-align = if type(align) == array { align } else { (align,) * n }
+  text(size: sub-size, table(
+    columns: columns,
+    stroke: (x, y) => (top: if y >= 2 { table-rule-thin } else { none }),
+    align: (x, y) => (if y == 0 { center } else { col-align.at(x) }) + horizon,
+    inset: (x: 6pt, y: 5pt),
+    table.hline(stroke: table-rule-thick),
+    table.header(..header),
+    table.hline(stroke: table-rule-thick),
+    ..cells,
+    table.hline(stroke: table-rule-thick),
+  ))
+}
 
 // ───────── 図 ─────────
 
