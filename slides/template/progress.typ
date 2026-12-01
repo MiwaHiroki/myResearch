@@ -51,7 +51,10 @@
 #let line-gap = 0.32em
 #let para-gap = 0.32em + 6pt
 
-#let fonts = ("BIZ UDPGothic",)
+// フォントは、VS Code の画面の標準のもの（欧文 Segoe UI、和文 Yu Gothic UI）にする。
+// 前に使っていた BIZ UDPゴシックは、半角の「~」が行の中央でなく上寄りに出るため（2026-12-01 ユーザーの決定）。
+// 欧文の字は Segoe UI から、Segoe UI に無い字（和文・全角の記号）は Yu Gothic UI から採る。
+#let fonts = ("Segoe UI", "Yu Gothic UI")
 
 // ───────── 全体の設定 ─────────
 
@@ -90,7 +93,11 @@
   // 項の間（Enter）は段落の間と同じだけ空け、項の中の改行（shift+Enter）は `\` で書く。
   // 記号は文字の0.6倍の大きさにし、少し上げて行の中央に合わせる（Google Slides の見た目）。
   set list(
-    marker: (text(size: 0.6em, baseline: -0.15em)[●], text(size: 0.6em, baseline: -0.15em)[○]),
+    // 記号は和文フォントから採る（Segoe UI の「●」は小さく、Google Slides の見た目と違うため）。
+    marker: (
+      text(font: "Yu Gothic UI", size: 0.6em, baseline: -0.15em)[●],
+      text(font: "Yu Gothic UI", size: 0.6em, baseline: -0.15em)[○],
+    ),
     indent: 6pt,
     body-indent: 17pt,
     spacing: para-gap,
@@ -201,11 +208,54 @@
 // 文字の背景を薄い赤で塗る。
 #let hl(body) = highlight(fill: highlight-color, top-edge: 0.88em, bottom-edge: -0.12em, body)
 
+// 図の中の色（MATLAB の図で使う色）。本文で図の色に触れるときの下線の色に使う。
+// 純色の黄・水色・緑は白地で見えにくいので、少し濃くしてある（「近い色」）。
+#let fig-blue = rgb("#0072BD") // MATLAB の既定の1色目
+#let fig-orange = rgb("#D95319") // 2色目（赤橙）
+#let fig-gold = rgb("#EDB120") // 3色目（黄土）
+#let fig-red = rgb("#FF0000")
+#let fig-yellow = rgb("#E6C800")
+#let fig-magenta = rgb("#FF00FF")
+#let fig-cyan = rgb("#00B8E6")
+#let fig-green = rgb("#00C000")
+
+// 図の中のデータを指す語に、その色の下線を引く。「変更前（黄）」と色の名前を書く代わりに使う。
+//   #cl(fig-yellow)[変更前]
+// 線の太さは Google Slides の 1px（thin、0.75pt）。
+#let cl(color, body) = underline(stroke: thin + color, offset: 2.5pt, evade: false, body)
+
 // 小さい字の補足（16pt）。項の中で `\` の後に書くと、11/17 の「（ギリギリ…）」の形になる。
 #let note(body) = text(size: sub-size, body)
 
 // 空の行を1行入れる（Google Slides で何も書かずに Enter を押したときと同じ）。
 #let blank = v(1.32 * body-size)
+
+// ───────── 表 ─────────
+
+#let table-rule-thick = 1.5pt // 表の一番上・見出しの下・一番下の横線
+#let table-rule-thin = 0.5pt // 本文の行の間の横線
+
+// 表を作る。縦の線は引かず、横の線は一番上・見出しの下・一番下を太く、本文の行の間を細くする。
+// 見出しは中央揃え。本文の揃え方は `align:` に列ごとに渡す（既定は左揃え）。文字は 16pt。
+//   #tbl(columns: 3, align: (left, right, right),
+//     header: ([案], [外れ値], [|振幅|>1]),
+//     [直す前], [26], [32],
+//   )
+#let tbl(columns: auto, align: left, header: (), ..cells) = {
+  let n = if type(columns) == int { columns } else { columns.len() }
+  let col-align = if type(align) == array { align } else { (align,) * n }
+  text(size: sub-size, table(
+    columns: columns,
+    stroke: (x, y) => (top: if y >= 2 { table-rule-thin } else { none }),
+    align: (x, y) => (if y == 0 { center } else { col-align.at(x) }) + horizon,
+    inset: (x: 6pt, y: 5pt),
+    table.hline(stroke: table-rule-thick),
+    table.header(..header),
+    table.hline(stroke: table-rule-thick),
+    ..cells,
+    table.hline(stroke: table-rule-thick),
+  ))
+}
 
 // ───────── 図 ─────────
 

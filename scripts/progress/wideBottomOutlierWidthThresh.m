@@ -38,6 +38,10 @@
 % 2026/11/26 ユーザーの決定（docs/rules/figures.md の「線と点」の線の太さの既定値）で、波形の直す前の線を
 %            1.2 pt から 1 pt に、切り出しの直した後の経路を 0.8 pt から 1 pt（LINE_WIDTH_PATH）にした。
 %            OVERWRITE=true で5枚（M6・M8 の切り出しと波形、M9 の切り出し）を作り直した
+% 2026/12/01 ユーザーの決定（docs/rules/figures.md の「凡例」）で、波形の図の y が変わった列の丸を凡例から外した。
+%            OVERWRITE=true・MAKE_FIGS.crop=false で波形の2枚（M6・M8）だけを作り直した
+% 2026/12/01 ユーザーの決定で、波形の図の y が変わった列の丸そのものを描かないようにした。
+%            OVERWRITE=true・MAKE_FIGS.crop=false で波形の2枚（M6・M8）だけを作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -557,12 +561,7 @@ function fig = plotWave(B, A, tr, exact, style, label, titleLines)
     names(end+1) = label.before;
     h(end+1) = plot(ax, A.timeMs(k), A.amp(k), "-", Color=style.colorWaveAfter, LineWidth=style.lineWidthAfter);
     names(end+1) = label.after;
-    ch = k(abs(A.y(k) - B.y(k)) > exact);
-    if ~isempty(ch)
-        h(end+1) = plot(ax, A.timeMs(ch), A.amp(ch), "o", Color=style.colorWaveAfter, MarkerSize=style.waveMarkerSize, ...
-            MarkerFaceColor=style.colorWaveAfter);
-        names(end+1) = "changed columns";
-    end
+    % y が変わった列の丸は描かない（ユーザーの決定、2026-12-01）。exact・style.waveMarkerSize は使わない
     edges = k(diff([B.photo(k); NaN]) ~= 0 | diff([B.groove(k); NaN]) ~= 0);
     edges = edges(edges < k(end));
     hb = gobjects(0,1);
