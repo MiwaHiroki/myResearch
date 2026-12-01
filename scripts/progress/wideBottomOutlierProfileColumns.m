@@ -9,6 +9,8 @@
 %
 % 前提：Research.prj を開いていること（撮影画像が MATLAB のパス上にあること。reconstructImage で読み直す）。
 % 2026/12/01作成
+% 2026/12/01 スライドで M3 の図と並べるため、図の大きさを 12×12 cm から 6×6.5 cm にし、タイトルを2行に
+%            分けて、OVERWRITE=true で作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -22,7 +24,7 @@ I_IMG = 8;              % 写真の番号
 PROFILE_X = [1861 1862 1865]; % M3 で暗度の分布を描いた列（写真の中の px）。この順に MATLAB の既定の色を使う（M3 と同じ）
 Y_RANGE = [280 295];    % 表示する y の範囲 [px]（M3 の横軸と同じ）
 X_CENTER = 1863;        % 表示する x の中心 [px]（ユーザーの指定）
-FIG_SIZE = [12 12];     % 図の大きさ [cm]
+FIG_SIZE = [6 6.5];     % 図の大きさ [cm]（スライドで M3 の図の下に並べたとき、文字が M3 と同じくらいになる大きさ）
 FONT_SIZE = 9;          % 目盛りの文字 [pt]（MATLAB の既定）
 LINE_WIDTH_AUX = 1;     % 列を示す縦線の太さ [pt]
 LEGEND_LOCATION = "northeast";
@@ -67,7 +69,7 @@ for k = 1:numel(PROFILE_X)
 end
 hold(ax, "off");
 xlabel(ax, "$x$ [px]"); ylabel(ax, "$y$ [px]");
-title(ax, "Image (data " + DATE_MMDD + ", photo " + I_IMG + sprintf(", %d-%d ms)", msRange));
+title(ax, ["Image", "(data " + DATE_MMDD + ", photo " + I_IMG + sprintf(", %d-%d ms)", msRange)]);  % 図の幅に収まらないので2行に分ける
 legend(ax, h, "$x$ = " + PROFILE_X, Location=LEGEND_LOCATION, FontSize=FONT_SIZE*0.9);
 ax.Toolbar.Visible = "off";
 

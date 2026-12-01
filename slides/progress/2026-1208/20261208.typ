@@ -86,14 +86,23 @@
 ]
 
 #slide(title: [暗度の分布を求めた3列の位置], title-note: [（1周分、8枚目の写真）])[
-  #side-text[
-    図：外れ値付近の写真と、暗度の分布を求めた3列の位置
+  #side-text(left: 370pt)[
+    右上：外れ値付近の3列の暗度の分布 \
+    #note[黒の横線：しきい値$D_"th"$、色の縦線：各列の重心（=溝底点）]
 
-    - 3列は、外れ値が生じた2列（x=1862・1865）と、その左隣の列（x=1861）
+    右下：写真の上での3列の位置
+
+    - 溝底の暗い線の下側に、暗度がしきい値に近い行が続く
+    - 暗度がしきい値をわずかに上回る列では、溝底区間が下側へ広がる \
+      →重心が下側へずれる
   ]
 
   #fig-at(
-    ..cell-side(),
+    ..cell-side(left: 370pt, bottom: 262pt),
+    image("figures/darknessProfile_origD_inclBound_centroid_1014_img8_715-716ms.png"),
+  )
+  #fig-at(
+    ..cell-side(left: 370pt, top: 268pt),
     image("figures/image_1014_img8_715-716ms.png"),
   )
 ]
@@ -154,8 +163,7 @@
   #cols[
     左：#cl(fig-yellow)[変更前]と#cl(fig-magenta)[変更後]に選んだ溝底点（下）と、その写真（上）
   ][
-    右：#cl(fig-orange)[変更前]と#cl(fig-blue)[変更後]の波形の一部 \
-    #note[#cl(fig-blue)[点]：溝底点が変わった列]
+    右：#cl(fig-orange)[変更前]と#cl(fig-blue)[変更後]の波形の一部
   ]
 
   #fig-at(
@@ -191,8 +199,7 @@
   #cols[
     左：4本目の溝で変更前と変更後に選んだ溝底点（下）と、その写真（上）
   ][
-    右：変更前と変更後の波形の一部 \
-    #note[点：溝底点が変わった列]
+    右：変更前と変更後の波形の一部
   ]
 
   #fig-at(
