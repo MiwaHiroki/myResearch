@@ -39,6 +39,10 @@
 %   新しく加えた溝のうち、どれか1本でも8枚のどれかで満たさなければ、その k で打ち切る。
 %   参考（判定には使わない）：隣の列との y の跳びが JUMP_TH（2 px）を超えた列の数、
 %   正規化した振幅（デトレンド後の y ÷ AMP_DIV）が ±1 を超えたサンプルの数。
+%   失敗した段階：欠損した列を、帯の外に溝底の点がある列（missingOutOfBand。帯の段階）と、
+%   点がまったく無い列（missingNoPoint。溝底の点の検出の段階）に分けて数える。
+%   写り方：溝のまわり（溝底から間隔の半分以内）の画素値の平均（meanGray）と、溝底の上側と
+%   下側（BRIGHT_FLANK の範囲）の画素値の平均の差（upperMinusLower）。
 %
 % 出力（実行フォルダ results/multiGroove/<date>_wideImage/）
 %   - grooveMetrics.csv：写真×溝ごとの指標と (1)(2) の判定
@@ -90,6 +94,7 @@ SPACING_RATIO = [0.5 1.5]; % (1) 隣の山との間隔 ÷ 写真の間隔の中�
 MAX_MISSING = 20;          % (2) 帯の中に点が無かった列の数の上限
 MAX_GAP = 40;              % (2) 最も長い連続欠損の上限[px]
 JUMP_TH = 2;               % 参考：隣の列との y の跳びのしきい値[px]
+BRIGHT_FLANK = [3 8];      % 参考：溝底の上下の明るさを比べる範囲（溝底からの距離）[px]
 
 % 図
 SAVE_FIG = true;
@@ -138,7 +143,7 @@ prevResult = loadCycleResult(PREV_RESULT_PATH);
 prevSeeds = trackingSeeds(prevResult.grooveSelection, NUM_SEGMENTS);
 
 %% 写真ごとに溝を抽出する
-photos = struct("rowOffset",cell(NUM_IMAGES,1), "numMarks",[], "pks",[], "xQuery",[], "counts",[], ...
+photos = struct("rowOffset",cell(NUM_IMAGES,1), "trend",[], "numMarks",[], "pks",[], "xQuery",[], "counts",[], ...
     "grooveNo",[], "centers",[], "yAbs",[], "found",[], "shapes",[], "medianSpacing",[], ...
     "refMaxDiff",[], "refFoundEqual",[], "cropImg",[]);
 
@@ -211,6 +216,7 @@ for iImg = 1:NUM_IMAGES
     end
 
     photos(iImg).rowOffset = rowOffset;
+    photos(iImg).trend = trend;
     photos(iImg).numMarks = numMarks;
     photos(iImg).pks = pks;
     photos(iImg).xQuery = xQuery;
@@ -255,21 +261,37 @@ for iImg = 1:NUM_IMAGES
         spacingOk(m) = spacingOk(m) && spacingOk(m-1);
     end
 
+    % 欠損した列を、失敗した段階で分けるための準備：傾きを補正した点の y と列の番号
+    yCor = p.pks(:,2) - polyval(p.trend.p, p.pks(:,1), p.trend.S, p.trend.mu);
+    [~, col] = ismember(p.pks(:,1), p.xQuery);
+    n = numel(p.xQuery);
+    halfSpacing = p.medianSpacing / 2;
+
     for m = 1:numSel
         f = p.found(:,m);
         missing = nnz(~f);
         maxGap = longestRun(~f) * QUERY_STEP;
+        % 欠損した列のうち、帯の外（中心から BAND_TOL より遠く、間隔の半分以内）に溝底の点が
+        % ある列は「帯」の段階、点がまったく無い列は「溝底の点の検出」の段階で失敗したとみなす
+        d = abs(yCor - p.centers(m));
+        colsOut = false(n,1);
+        colsOut(col(col > 0 & d > BAND_TOL & d <= halfSpacing)) = true;
+        missingOutOfBand = nnz(~f & colsOut);
+        missingNoPoint = missing - missingOutOfBand;
         jumps = nnz(abs(diff(p.yAbs(:,m))) > JUMP_TH);
         ampOver = nnz(abs(p.shapes{m}(:,2) / AMP_DIV) > 1);
+        [meanGray, upperMinusLower] = grooveBrightness(p.cropImg, p.yAbs(:,m), halfSpacing, BRIGHT_FLANK);
         missingOk = missing <= MAX_MISSING && maxGap <= MAX_GAP;
-        rows{end+1,1} = {iImg, p.grooveNo(m), p.grooveNo(m) - FIRST_GROOVE_NO, p.centers(m), ...
+        row = {iImg, p.grooveNo(m), p.grooveNo(m) - FIRST_GROOVE_NO, p.centers(m), ...
             spacing(m), ratio(m), spacingOk(m), missing, maxGap, missingOk, ...
-            spacingOk(m) && missingOk, jumps, ampOver}; %#ok<AGROW>
+            spacingOk(m) && missingOk, missingOutOfBand, missingNoPoint, jumps, ampOver, ...
+            meanGray, upperMinusLower};
+        rows{end+1,1} = row; %#ok<SAGROW>
     end
 end
 metrics = cell2table(vertcat(rows{:}), VariableNames=["photo","grooveNo","offset","center", ...
     "spacing","spacingRatio","spacingOk","missingCols","maxGapPx","missingOk","numericOk", ...
-    "jumpsOver2px","ampOver1"]);
+    "missingOutOfBand","missingNoPoint","jumpsOver2px","ampOver1","meanGray","upperMinusLower"]);
 writetable(metrics, outDir + "grooveMetrics.csv");
 
 %% 7. k ごとのまとめ
@@ -279,7 +301,8 @@ kMaxStep = ceil(max(kAvailOut, kAvailIn) / K_STEP) * K_STEP;
 steps = (K_STEP:K_STEP:kMaxStep)';
 summaryRows = cell(numel(steps),1);
 fprintf("\n片側で全写真に山があった本数：外側 %d、内側 %d\n", kAvailOut, kAvailIn);
-fprintf("%4s %8s %10s %10s %10s %s\n", "k", "溝の数", "山が無い", "(1)間隔", "(2)欠損", "満たさなかった溝（写真:溝の番号）");
+fprintf("%4s %8s %10s %10s %10s %8s %8s %s\n", "k", "溝の数", "山が無い", "(1)間隔", "(2)欠損", ...
+    "うち帯", "うち検出", "満たさなかった溝（写真:溝の番号）");
 for s = 1:numel(steps)
     k = steps(s);
     % 新しく加えた溝（k = K_STEP では87周目を含む全体）
@@ -300,17 +323,20 @@ for s = 1:numel(steps)
     failAll = metrics(isNew & ~metrics.numericOk, :);
     failList = join(string(failAll.photo) + ":" + string(failAll.grooveNo), " ");
     if isempty(failList) || ismissing(failList), failList = ""; end
-    fprintf("%4d %8d %10d %10d %10d %s\n", k, 2*k+1, numNoPeak, height(failSpacing), ...
-        height(failMissing), failList);
+    % (2) を満たさなかった溝を、欠損の多い段階（帯の外に点がある／点が無い）で分ける
+    numBand = nnz(failMissing.missingOutOfBand >= failMissing.missingNoPoint);
+    numDetect = height(failMissing) - numBand;
+    fprintf("%4d %8d %10d %10d %10d %8d %8d %s\n", k, 2*k+1, numNoPeak, height(failSpacing), ...
+        height(failMissing), numBand, numDetect, failList);
     summaryRows{s} = {k, 2*k+1, numNoPeak, height(failSpacing), height(failMissing), ...
-        height(failAll), failList};
+        numBand, numDetect, height(failAll), failList};
 end
 summary = cell2table(vertcat(summaryRows{:}), VariableNames=["k","numGrooves","noPeak", ...
-    "spacingFail","missingFail","numericFail","failedGrooves"]);
+    "spacingFail","missingFail","missingFailBand","missingFailDetect","numericFail","failedGrooves"]);
 writetable(summary, outDir + "stepSummary.csv");
 
 save(outDir + "wideImageGrooves.mat", "metrics", "summary", "runCond", "-v7.3");
-photosSaved = rmfield(photos, ["pks","cropImg"]); %#ok<NASGU>  画素と全点は大きいので保存しない
+photosSaved = rmfield(photos, ["pks","cropImg"]);   % 画素と全点は大きいので保存しない
 save(outDir + "wideImageGrooves.mat", "photosSaved", "-append");
 
 %% 図と音声
@@ -453,6 +479,27 @@ function [maskL, maskR] = maskColumns(band, th)
     while any(band(:,maskR) <= th)
         maskR = maskR - 1;
     end
+end
+
+function [meanGray, upperMinusLower] = grooveBrightness(img, yAbs, halfSpacing, flank)
+% 溝の経路 yAbs（列ごとの溝底の y）のまわりの画素値の平均と、溝底の上側と下側の差を返す。
+% 写り方（全体的に明るい、溝底の左右＝上下で明るさが違う）を数で見るための参考の値
+    [h, w] = size(img);
+    x = (1:w)';
+    y0 = round(yAbs(1:w));
+    around = -floor(halfSpacing):floor(halfSpacing);
+    upper = -flank(2):-flank(1);
+    lower = flank(1):flank(2);
+    meanGray = meanAt(img, x, y0, around, h);
+    upperMinusLower = meanAt(img, x, y0, upper, h) - meanAt(img, x, y0, lower, h);
+end
+
+function v = meanAt(img, x, y0, offsets, h)
+% 列 x の行 y0 + offsets の画素値の平均（画像の外の行は使わない）
+    rowsAll = y0 + offsets;
+    colsAll = repmat(x, 1, numel(offsets));
+    inside = rowsAll >= 1 & rowsAll <= h;
+    v = mean(double(img(sub2ind(size(img), rowsAll(inside), colsAll(inside)))));
 end
 
 function n = longestRun(tf)
