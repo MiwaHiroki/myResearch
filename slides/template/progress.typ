@@ -208,6 +208,21 @@
 // 文字の背景を薄い赤で塗る。
 #let hl(body) = highlight(fill: highlight-color, top-edge: 0.88em, bottom-edge: -0.12em, body)
 
+// 図の中の色（MATLAB の図で使う色）。本文で図の色に触れるときの下線の色に使う。
+// 純色の黄・水色・緑は白地で見えにくいので、少し濃くしてある（「近い色」）。
+#let fig-blue = rgb("#0072BD") // MATLAB の既定の1色目
+#let fig-orange = rgb("#D95319") // 2色目（赤橙）
+#let fig-gold = rgb("#EDB120") // 3色目（黄土）
+#let fig-red = rgb("#FF0000")
+#let fig-yellow = rgb("#E6C800")
+#let fig-magenta = rgb("#FF00FF")
+#let fig-cyan = rgb("#00B8E6")
+#let fig-green = rgb("#00C000")
+
+// 図の中のデータを指す語に、その色の下線を引く。「変更前（黄）」と色の名前を書く代わりに使う。
+//   #cl(fig-yellow)[変更前]
+#let cl(color, body) = underline(stroke: 3pt + color, offset: 3pt, evade: false, body)
+
 // 小さい字の補足（16pt）。項の中で `\` の後に書くと、11/17 の「（ギリギリ…）」の形になる。
 #let note(body) = text(size: sub-size, body)
 

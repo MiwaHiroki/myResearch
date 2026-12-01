@@ -100,6 +100,7 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 | 文の中の太字 | `*太字*` |
 | 小さい字の補足（16pt） | `\` で改行した後に `#note[補足]` |
 | 文字の背景を薄い赤で塗る | `#hl[強調]` |
+| 図の中の色を指す語に、その色の下線を引く | `#cl(fig-yellow)[変更前]`（色は `fig-blue`・`fig-orange`・`fig-gold`・`fig-red`・`fig-yellow`・`fig-magenta`・`fig-cyan`・`fig-green`） |
 | 空の行を1行入れる | `#blank` |
 | 数式 | `$y_c = (sum_i y_i D_i) / (sum_i D_i)$` |
 | 範囲の記号「~」（半角） | `\~`（`~` だけだと空白になる） |
@@ -113,7 +114,7 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 例（11/17 の8ページ目に近い形）：
 
 ```typst
-#slide(title: [自動追跡の外れ値の解析], title-note: [(11/12追記)])[
+#slide(title: [自動追跡の外れ値の解析], title-note: [（11/12追記）])[
   - 画面中央の2, 3点を溝底の点として誤検出したことが判明 \
     #note[（ギリギリ溝底と言える場所には位置している）]
   - 溝底の下側に暗い部分が生じているのが原因
