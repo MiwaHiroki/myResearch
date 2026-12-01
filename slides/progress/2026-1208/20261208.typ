@@ -107,6 +107,23 @@
   )
 ]
 
+#slide(title: [暗度の立体表示と溝底区間の拡大], title-note: [（1周分）])[
+  #side-text[
+    図：外れ値付近の暗度の立体表示 \
+    #note[色の線：暗度の分布を求めた3列、黒の線：各列の重心（=溝底点）、灰色の面：しきい値$D_"th"$]
+
+    - 溝底の暗い線の下側（y=289\~291）に、暗度がしきい値に近い行（0.59\~0.62）が続く
+    - 暗度がしきい値をわずかに上回る列では、溝底区間がy=291まで広がる \
+      →重心が下側へずれる \
+      #note[区間が片側に1行広がるごとに、重心が約0.45pxずれる]
+  ]
+
+  #fig-at(
+    ..cell-side(),
+    image("figures/grooveOnDarkness3d_origD_inclBound_centroid_track_1014_img8_715-716ms.png"),
+  )
+]
+
 #slide(title: [溝底区間の幅ごとの局所的なずれ], title-note: [（5周分、提案法）])[
   #tbl(
     columns: 10,
