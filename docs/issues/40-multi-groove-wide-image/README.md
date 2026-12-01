@@ -39,6 +39,7 @@
 | 2026-12-01 | main | 実験のスクリプトを書いた。87周目を1本目のまま中心にし、`findGrooveCenters` が見つけた山の一覧から外側・内側の k 本ずつを選ぶ。`src/` は変えていない。広い範囲の画像では上端の黒い縁で `omitMask` がほぼすべての列を落とすので、落とす列は `-ori` と同じ帯の行で決める | `scripts/evaluation/multiGroove/evaluateWideImageGrooves.m`（`7c03f44`、`e7fbb6e`） |
 | 2026-12-01 | main | 図の語彙表に `wideImg`・`grooveNo<a>-<b>` を足そうとしたが、`docs/rules/figures.md` を slides のセッションがロックしていたので、変えずに司令塔のセッションに相談した。図の名前は警告が出るだけで保存される | — |
 | 2026-12-01 | main | 8枚で実行した。決めた数値の基準では、k=5 でも5本が欠損の条件を外れた（まばらな抜け）。87周目から約15本離れると、帯の段階の失敗が急に増える。結果をまとめ、ユーザーに目視とまばらな抜けの扱いを尋ねた | `experiment-1.md`、`results/multiGroove/2026-1201_wideImage_2/` |
+| 2026-12-01 | main | slides のブランチが master に入り（PR #41）、`docs/rules/figures.md` のロックが外れたと司令塔から知らせを受けた。master を merge してからロックを取り、図の語彙表に、条件の新しい分類「撮影範囲」の語 `wideImg` と、部分の語 `grooveNo<N>-<N>` を足した | `docs/rules/figures.md`、`src/figureVocabulary.m` |
 ### まとめ — 未着手
 ### 仕上げ（closed/ へ移動・PR） — 未着手
 
