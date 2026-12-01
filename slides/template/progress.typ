@@ -221,7 +221,8 @@
 
 // 図の中のデータを指す語に、その色の下線を引く。「変更前（黄）」と色の名前を書く代わりに使う。
 //   #cl(fig-yellow)[変更前]
-#let cl(color, body) = underline(stroke: 3pt + color, offset: 3pt, evade: false, body)
+// 線の太さは Google Slides の 1px（thin、0.75pt）。
+#let cl(color, body) = underline(stroke: thin + color, offset: 2.5pt, evade: false, body)
 
 // 小さい字の補足（16pt）。項の中で `\` の後に書くと、11/17 の「（ギリギリ…）」の形になる。
 #let note(body) = text(size: sub-size, body)
