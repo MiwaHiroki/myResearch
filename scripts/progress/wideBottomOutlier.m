@@ -32,6 +32,8 @@
 % 2026/11/26 ユーザーの決定（docs/rules/figures.md の「線と点」「凡例」）で、M3 の重心の破線としきい値の点線を
 %            細い実線（LINE_WIDTH_AUX）にし、暗さの点を塗りつぶし、凡例に何の値かを書いた（centroid $y$ = …、
 %            $y$ range …, width … px）。OVERWRITE=true で M3 だけを作り直した（MAKE_FIGS.crop=false）
+% 2026/12/01 ユーザーの依頼（12/08 のスライドで、M3 と写真の図を上下に並べる）で、M3 の図の高さを 10 cm から
+%            8 cm にした（FIG_SIZE_PROFILE）。OVERWRITE=true で M3 だけを作り直した（MAKE_FIGS.crop=false）
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -63,7 +65,7 @@ PROFILE_Y = [280 295];        % 描く y の範囲 [px]
 D_LIM = [0.35 1.0];           % 暗さの軸の範囲。上限は、右上の凡例が折れ線の最大（約 0.74）より上に来るように
                               % 0.8 から上げた（ユーザーの決定、2026-11-23）
 D_TICK = 0.05;                % 暗さの軸の目盛りの間隔
-FIG_SIZE_PROFILE = [16 10];   % 図の大きさ [cm]
+FIG_SIZE_PROFILE = [16 8];    % 図の大きさ [cm]（12/08 のスライドで写真の図と上下に並べるため、高さを 10 から 8 にした）
 LEGEND_LOCATION_PROFILE = "northeast"; % 凡例の位置（右上、2列。同じ色の折れ線と重心の線が同じ行に並ぶ）。
                                        % 凡例が重心の線3本の上の部分にかかるのは、ユーザーが受け入れた
                                        % （ユーザーの決定、2026-11-23）
