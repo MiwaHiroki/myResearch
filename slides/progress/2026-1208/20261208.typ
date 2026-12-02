@@ -264,6 +264,33 @@
   )
 ]
 
+#slide(title: [幅4以下の溝底区間で残る不連続な変化], title-note: [（1周分）])[
+  #cols[
+    左：幅の上限4で選んだ#cl(fig-magenta)[溝底点]と溝底区間の#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]（下）、写真（上）
+  ][
+    右：同じ部分の波形
+  ]
+
+  #fig-at(
+    ..cell-left(top: 160pt),
+    image("figures/grooveOnImage_origD_inclBound_wTh4_centroid_track_1014_img1_57-60ms_grooveBtmRange.png"),
+    marks: (mark-rect(0.48, 0.245, 0.12, 0.065),),
+  )
+  #fig-at(
+    ..cell-right(top: 160pt),
+    image("figures/waveform_origD_inclBound_wTh4_centroid_track_1014_img1_56-61ms.png"),
+  )
+]
+
+#slide(title: [幅4以下の溝底区間で残る不連続な変化], title-note: [（続き）])[
+  - x=2430\~2437：溝底区間の終わりが1行上がり（y=243→242）、溝底点が約0.47px上へずれる
+  - x=2433：さらに始めも1行上がり（y=241→240）、溝底点が約0.94px上へずれる \
+    →局所的なずれ−0.935px、振幅−0.84（58.3ms）
+  - 溝底区間の幅は1\~2で、幅の上限では除けない
+
+  #blank
+  溝底区間の始めか終わりが1行ずれるだけで、溝底点が約0.5pxずれる
+]
 // ---- 4. 検討事項・今後の方針 ----
 
 #slide(title: [幅の上限の変更前から残る課題])[
@@ -273,7 +300,7 @@
     - 5周分の4本目の溝で約1px、振幅0.7\~0.8 \
       →溝の形状か影か？
   - 幅4以下の溝底区間でも、約0.9pxの不連続な変化が残る
-    - 溝底区間全体が1行ずれると生じる \
+    - 溝底区間の始めか終わりが1行ずれると生じる \
       →重心の重みを「暗度−しきい値」にする（試行では、ずれが0.75pxを超える点が193→0）
 ]
 
