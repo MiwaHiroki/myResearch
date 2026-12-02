@@ -61,6 +61,7 @@ function vocab = figureVocabulary()
     vocab.displays = [
         "noColorbar"
         "grooveBtmRange"
+        "profileColumns"
         ];
 
     vocab.forbidden = [
