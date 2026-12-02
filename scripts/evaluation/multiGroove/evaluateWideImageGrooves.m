@@ -5,7 +5,7 @@
 % 1本目は、#30 と同じ87周目の溝にする（溝の番号は、外側＝画像の下から内側＝上へ増える）。
 % 今の findGrooveCenters はクリックした溝より内側（y の小さい側）の山しか選ばないので、
 % このスクリプトでは、findGrooveCenters が見つけた山の一覧から、87周目の山の外側と内側の
-% k 本ずつを選ぶ（src/ の関数は変えない）。k を K_STEP（5本）ずつ増やし、どこで溝を
+% k 本ずつを選ぶ（src/ の関数は変えない）。k を K_VALUES（5・10）と変えて、どこで溝を
 % 取り違える・抽出できなくなるかを、正解に依らない指標と、写真に点を重ねた図で調べる。
 %
 % 処理の流れ（写真 i = 1〜8 ごと。grooveHist_Ncycle.m と同じく、写真 i はファイル 9-i）
@@ -26,7 +26,7 @@
 %      抽出が変わらないことを確かめるため。-ori そのものは使わない（-ori には左端の近くに白い点の
 %      印が描き込まれていて、広い範囲の画像と違う）。1104 の結果も、WIDTH_THRESH = 8 で作ったので
 %      直接は比べない。
-%   7. k = K_STEP, 2*K_STEP, … ごとに、判定の表・写真に点を重ねた図・音声を出す。
+%   7. K_VALUES の k ごとに、判定の表・写真に点を重ねた図・音声を出す。
 %
 % 判定（issue #40 の「判定の基準」。ユーザーが 2026-12-01 に決めた）
 %   溝1本（写真1枚・溝1本ごと）は、次の (1)〜(3) をすべて満たせば抽出できたとする。
@@ -48,8 +48,8 @@
 %   - grooveMetrics.csv：写真×溝ごとの指標と (1)(2) の判定
 %   - stepSummary.csv：k ごとの、(1)(2) を満たさなかった溝の数
 %   - grooveOnImage_wideImg_origD_inclBound_centroid_hist_<N>cyc_img<i>_grooveNo<a>-<b>.png/.fig：
-%     写真の切り出しに、すべての溝底点（水色）と、選んだ点（溝ごとに色を変える）を重ねた図。
-%     k ごとに、新しく加えた溝の範囲（外側・内側。k = K_STEP では全体）を切り出す。
+%     写真の切り出しに、すべての溝底点（水色）、選んだ点（黄）、補間した点（マゼンタ）を
+%     点として重ねた図。k ごとに、87-k〜87+k の 2k+1 本すべてが入るように1枚に切り出す。
 %   - k ごとの wav と波形・スペクトログラムの図（すべての写真で山があった k だけ）
 %   - wideImageGrooves.mat：上の表と、溝ごとの y・found・山の中心
 %   experiments/ には何も書かない。
@@ -85,8 +85,10 @@ BAND_TOL = 3;
 
 % 広い範囲の画像と、溝の選び方
 FIRST_GROOVE_NO = 87;  % 1本目（クリックした溝）の、広い範囲の画像での溝の番号
-K_STEP = 5;            % k（87周目の外側・内側それぞれの本数）を増やす幅
-K_LIMIT = 100;         % 片側で選ぶ溝の最大（山がこれより少なければ、ある分だけ）
+K_VALUES = [5 10];     % まとめ・図・音声を出す k（87周目の外側・内側それぞれの本数）。
+                       % 2026-12-01 の実行では 5〜40 を5本ずつ、2026-12-02 からはユーザーの指示で 5・10 だけ
+K_LIMIT = 100;         % 片側で選ぶ溝の最大（山がこれより少なければ、ある分だけ）。
+                       % 指標（grooveMetrics.csv）は選んだすべての溝で計算する
 REF_NUM_GROOVES = 5;   % 比べる相手（-ori の画像）で取り出す本数（#30 と同じ87〜91周目）
 
 % 判定（issue #40）
@@ -102,6 +104,7 @@ FIG_WIDTH = 40;            % 写真に点を重ねた図の幅[cm]（写真の�
 CROP_MARGIN = 15;          % 切り出しの上下の余白[px]
 MARKER_ALL = 1;            % すべての溝底点の大きさ（scatter の SizeData）
 MARKER_SELECTED = 1;       % 選んだ点の大きさ
+MARKER_INTERP = 1;         % 補間した点の大きさ
 
 % 入力
 PREV_RESULT_PATH = fullfile(rootFolder, "experiments", "2026-1104", "cycleResult_origD_hist5_2026-1104.mat");
@@ -120,7 +123,7 @@ for i = 1:NUM_IMAGES
 end
 
 runCond = runConditions( ...
-    Region=struct(imageSet="wide", firstGrooveNo=FIRST_GROOVE_NO, kStep=K_STEP, kLimit=K_LIMIT, ...
+    Region=struct(imageSet="wide", firstGrooveNo=FIRST_GROOVE_NO, kValues=K_VALUES, kLimit=K_LIMIT, ...
                   maskRows="oriBand"), ...
     NumImages=NUM_IMAGES, NumSegments=NUM_SEGMENTS, LMask=L_MASK, ...
     Upsampling="origD", Methods="centroid", DThresh=D_THRESH, WidthThresh=WIDTH_THRESH, ...
@@ -297,22 +300,21 @@ writetable(metrics, outDir + "grooveMetrics.csv");
 %% 7. k ごとのまとめ
 kAvailOut = min(arrayfun(@(p) find(p.grooveNo == FIRST_GROOVE_NO) - 1, photos));
 kAvailIn = min(arrayfun(@(p) numel(p.grooveNo) - find(p.grooveNo == FIRST_GROOVE_NO), photos));
-kMaxStep = ceil(max(kAvailOut, kAvailIn) / K_STEP) * K_STEP;
-steps = (K_STEP:K_STEP:kMaxStep)';
+steps = K_VALUES(K_VALUES <= max(kAvailOut, kAvailIn))';   % どの写真にも山が無い k は飛ばす
 summaryRows = cell(numel(steps),1);
 fprintf("\n片側で全写真に山があった本数：外側 %d、内側 %d\n", kAvailOut, kAvailIn);
 fprintf("%4s %8s %10s %10s %10s %8s %8s %s\n", "k", "溝の数", "山が無い", "(1)間隔", "(2)欠損", ...
     "うち帯", "うち検出", "満たさなかった溝（写真:溝の番号）");
 for s = 1:numel(steps)
     k = steps(s);
-    % 新しく加えた溝（k = K_STEP では87周目を含む全体）
-    if k == K_STEP
-        isNew = abs(metrics.offset) <= k;
-        newNos = FIRST_GROOVE_NO + (-k:k);
+    % 新しく加えた溝（前の k より外の溝。最初の k では87周目を含む全体）
+    if s == 1
+        prevK = -1;
     else
-        isNew = abs(metrics.offset) > k - K_STEP & abs(metrics.offset) <= k;
-        newNos = FIRST_GROOVE_NO + [-k:-(k-K_STEP+1), (k-K_STEP+1):k];
+        prevK = steps(s-1);
     end
+    isNew = abs(metrics.offset) > prevK & abs(metrics.offset) <= k;
+    newNos = setdiff(FIRST_GROOVE_NO + (-k:k), FIRST_GROOVE_NO + (-prevK:prevK));
     % 山が無かった（写真の上端・下端を超えた）溝
     numNoPeak = 0;
     for iImg = 1:NUM_IMAGES
@@ -344,27 +346,20 @@ LABEL_TITLE = "wide image, original, inclusive bounds, centroid, histogram";
 for s = 1:numel(steps)
     k = steps(s);
     numGrooves = 2*k + 1;
-    if k == K_STEP
-        ranges = {FIRST_GROOVE_NO + [-k k]};
-    else
-        ranges = {FIRST_GROOVE_NO + [-k, -(k-K_STEP+1)], FIRST_GROOVE_NO + [k-K_STEP+1, k]};
-    end
+    rng = FIRST_GROOVE_NO + [-k k];   % 2k+1 本すべてを1枚に切り出す
 
     if SAVE_FIG
         for iImg = 1:NUM_IMAGES
-            for r = 1:numel(ranges)
-                rng = ranges{r};
-                if ~any(photos(iImg).grooveNo >= rng(1) & photos(iImg).grooveNo <= rng(2))
-                    continue   % この範囲の山が無い
-                end
-                fig = plotGroovesOnCrop(photos(iImg), rng, FIRST_GROOVE_NO, CROP_MARGIN, ...
-                    FIG_WIDTH, MARKER_ALL, MARKER_SELECTED, ...
-                    sprintf("Groove on image (%s, %d cycles, photo %d, grooves %d-%d)", ...
-                    LABEL_TITLE, numGrooves, iImg, rng(1), rng(2)));
-                saveFigure(fig, outDir, sprintf("grooveOnImage_wideImg_origD_inclBound_centroid_hist_%dcyc_img%d_grooveNo%d-%d", ...
-                    numGrooves, iImg, rng(1), rng(2)), Resolution=300);
-                close(fig);
+            if ~any(photos(iImg).grooveNo >= rng(1) & photos(iImg).grooveNo <= rng(2))
+                continue   % この範囲の山が無い
             end
+            fig = plotGroovesOnCrop(photos(iImg), rng, CROP_MARGIN, FIG_WIDTH, ...
+                [MARKER_ALL MARKER_SELECTED MARKER_INTERP], ...
+                sprintf("Groove on image (%s, %d cycles, photo %d, grooves %d-%d)", ...
+                LABEL_TITLE, numGrooves, iImg, rng(1), rng(2)));
+            saveFigure(fig, outDir, sprintf("grooveOnImage_wideImg_origD_inclBound_centroid_hist_%dcyc_img%d_grooveNo%d-%d", ...
+                numGrooves, iImg, rng(1), rng(2)), Resolution=300);
+            close(fig);
         end
     end
 
@@ -514,10 +509,10 @@ function n = longestRun(tf)
     end
 end
 
-function fig = plotGroovesOnCrop(p, rng, firstNo, margin, figWidth, markerAll, markerSel, titleStr)
-% 溝の番号 rng(1)〜rng(2) の範囲を写真から切り出し、すべての溝底点（水色）と、
-% 各溝で選んだ点（補間した列は描かない。溝ごとに色を交互に変え、87周目は緑）を重ねる。
-% 左端に溝の番号を書く
+function fig = plotGroovesOnCrop(p, rng, margin, figWidth, markerSize, titleStr)
+% 溝の番号 rng(1)〜rng(2) の範囲を写真から切り出し、すべての溝底点（水色）、
+% 各溝で選んだ点（黄）、選べなかった列を補間した点（マゼンタ）を、点として重ねる。
+% markerSize は [すべての溝底点 選んだ点 補間した点] の大きさ。左端に溝の番号を書く
     sel = find(p.grooveNo >= rng(1) & p.grooveNo <= rng(2));
     ySel = p.yAbs(:,sel);
     yTop = max(1, floor(min(ySel(:))) - margin);
@@ -535,23 +530,13 @@ function fig = plotGroovesOnCrop(p, rng, firstNo, margin, figWidth, markerAll, m
     axis(ax, "image");
     hold(ax, "on");
     inCrop = p.pks(:,2) >= yTop & p.pks(:,2) <= yBottom;
-    hAll = scatter(ax, p.pks(inCrop,1), p.pks(inCrop,2), markerAll, "cyan", "filled");
-    colors = [1 0 0; 1 0.8 0];   % 赤と黄を交互に
-    hSel = gobjects(0);
-    hFirst = gobjects(0);
+    hAll = scatter(ax, p.pks(inCrop,1), p.pks(inCrop,2), markerSize(1), "cyan", "filled");
+    % 選んだ点と補間した点は、溝ごとに分けずにまとめて描く（補間した点を上に重ねる）
+    f = p.found(:,sel);
+    x = repmat(p.xQuery(:), 1, numel(sel));
+    hSel = scatter(ax, x(f), ySel(f), markerSize(2), "yellow", "filled");
+    hInterp = scatter(ax, x(~f), ySel(~f), markerSize(3), "magenta", "filled");
     for m = sel'
-        f = p.found(:,m);
-        if p.grooveNo(m) == firstNo
-            c = [0 0.8 0];
-        else
-            c = colors(mod(p.grooveNo(m),2)+1, :);
-        end
-        hh = scatter(ax, p.xQuery(f), p.yAbs(f,m), markerSel, c, "filled");
-        if p.grooveNo(m) == firstNo
-            hFirst = hh;
-        elseif isempty(hSel)
-            hSel = hh;
-        end
         text(ax, 5, p.yAbs(1,m), string(p.grooveNo(m)), Color="white", FontSize=6, ...
             HorizontalAlignment="left", VerticalAlignment="middle");
     end
@@ -559,8 +544,6 @@ function fig = plotGroovesOnCrop(p, rng, firstNo, margin, figWidth, markerAll, m
     xlabel(ax, "$x$ [px]");
     ylabel(ax, "$y$ [px]");
     title(ax, titleStr);
-    hs = [hAll hSel hFirst];
-    names = ["all groove-bottom points", "selected points (histogram)", "selected points (tracking, groove " + firstNo + ")"];
-    keep = [true ~isempty(hSel) ~isempty(hFirst)];
-    legend(ax, hs, names(keep), Location="northeast");
+    legend(ax, [hAll hSel hInterp], ["all groove-bottom points", "selected points", "interpolated points"], ...
+        Location="northeast");
 end
