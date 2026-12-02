@@ -520,7 +520,7 @@ function fig = plotGroovesOnCrop(p, rng, margin, figWidth, markerSize, titleStr)
     crop = p.cropImg(yTop:yBottom, :);
     [h, w] = size(crop);
 
-    figHeight = figWidth * h / w + 2.5;   % タイトルと目盛りの分
+    figHeight = figWidth * h / w + 3.5;   % タイトル・凡例・目盛りの分
     fig = createFigure([0 0 figWidth figHeight]);
     set(fig, "Visible", "off");
     tl = tiledlayout(fig,1,1,Padding="compact");
@@ -545,5 +545,5 @@ function fig = plotGroovesOnCrop(p, rng, margin, figWidth, markerSize, titleStr)
     ylabel(ax, "$y$ [px]");
     title(ax, titleStr);
     legend(ax, [hAll hSel hInterp], ["all groove-bottom points", "selected points", "interpolated points"], ...
-        Location="northeast");
+        Location="northoutside", Orientation="horizontal");   % 点に重ならないよう、軸の外の上に置く
 end
