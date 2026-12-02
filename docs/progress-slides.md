@@ -255,9 +255,9 @@ Typst で作った回のスライドは、その回の `.typ` から `#slide(...
 - `fig(img, width:, height:, crop:, marks:, caption:)`：`fig-at` と同じく、図とファイル名を描く。ただし、決まった範囲ではなく、本文の流れの中に置く。大きさは `width` か `height` で決める。どちらも省くと、本文の幅になる。
 - `cell-left`・`cell-right`・`cell-full`・`cell-side`：図を置く範囲を、(x, y, 幅, 高さ) の組で返す。範囲の上端の既定値（150pt）、下端の既定値（`fig-bottom` の 398pt）、`cell-side` の左端の既定値（380pt）は、これらの関数の引数の既定値で変えられる。
 - `title-slide(date:, author:)`：表紙を作る。「進捗報告」と、日付・氏名を、決まった位置の箱の中に、中央揃えで書く。
-- `slide(title:, title-note:, copied-from:, body)`：タイトルと本文のスライドを作る。
+- `slide(title:, title-note:, title-pre-note:, copied-from:, body)`：タイトルと本文のスライドを作る。
   - 新しいページを始め、タイトルを決まった位置に太字で書き、その下に線を引く。タイトルの文字には、`title-stroke`（0.6pt）の縁取りを足して太く見せる。
-  - `title-note` は、タイトルの後ろに細い字で続ける。
+  - `title-note` は、タイトルの後ろに細い字で続ける。`title-pre-note` は、タイトルの前に同じ細い字で書く（参考のスライドの「（参考）」）。
   - `copied-from` があれば、右上に「MM/DDのスライド」と書く。
   - 本文は、ページの余白の内側（本文の左上）から書き始める。
 - `copied-slide(img, from:)`：過去のスライドの画像を、スライド全体に置く。
