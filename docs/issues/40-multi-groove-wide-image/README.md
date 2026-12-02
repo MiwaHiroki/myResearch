@@ -8,7 +8,7 @@
 
 - issue: [#40 [exploratory] 溝の写り方が違う広い範囲の画像でも、今の方法で N周分の溝を抽出できるかを確かめる](https://github.com/MiwaHiroki/myResearch/issues/40)
 - ブランチ: `worktree-ncycle-capacity`
-- PR: （作ったら書く）
+- PR: [#42](https://github.com/MiwaHiroki/myResearch/pull/42)
 - 進め方: `docs/staged-development.md`、受け渡しフォルダの運用: `docs/issues/README.md`
 
 ## 解決のまとめ
