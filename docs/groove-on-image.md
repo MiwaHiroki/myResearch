@@ -126,16 +126,16 @@ colormap(ax,gray); clim(ax,[0 255]);       % 撮影画像の表示範囲は [0 2
 axis(ax,"image");
 hold(ax,"on");
 hAll = scatter(ax,pks(:,1),pks(:,2),MARKER_SIZE,"cyan","filled","o");
-hManual = scatter(ax,ptsManual(:,1),ptsManual(:,2),MARKER_SIZE,"yellow","filled","o");
-hTrack = scatter(ax,ptsTrack(:,1),ptsTrack(:,2),MARKER_SIZE,"magenta","filled","o");
+hManual = scatter(ax,ptsManual(:,1),ptsManual(:,2),MARKER_SIZE,"magenta","filled","o");
+hTrack = scatter(ax,ptsTrack(:,1),ptsTrack(:,2),MARKER_SIZE,"green","filled","o");
 hold(ax,"off");
 lgd = legend(ax,[hAll hManual hTrack],["all groove-bottom points","manual","tracking"],Location="northeast");
 lgd.ItemHitFcn = @togglevisibility;        % 凡例のクリックで表示を切り替える
 ```
 
-- **色**：すべての溝底点は cyan。取り出した点は、従来法が yellow、自動追跡が magenta（2026/11/11 時点の仮の色）。ヒストグラムの色はまだ決めていない。溝底範囲は、始めが red、終わりが yellow（スライドの `darknessProfile_grooveBtmRange.png` と同じ）。従来法の yellow と同じなので、従来法の点と同じ図には描かない。
+- **色**：[`rules/figures.md`](rules/figures.md) の「色」の「写真の上に溝底点を描く図」の表に従う（2026-12-03 に決めた）。すべての溝底点は cyan、溝底範囲は始めが red・終わりが yellow、取り出した点は手動選択が magenta・自動追跡が green・ヒストグラムが orange `[1 0.5 0]` である。2026-12-03 より前の図は、手動選択を yellow、自動追跡を magenta で描いている。
 - **溝底範囲を重ねる順**：写真 → すべての溝底点 → 溝底範囲の始め → 終わり → 取り出した点。始めと終わりが同じ行（幅0の区間）のときは、終わりの yellow だけが見え、その下の溝底点も隠れる。
-- **重なり**：同じ位置の点は、後に描いた色だけが見える。今は自動追跡を後に描くので、2つの手法が同じ点を選んだ所は magenta、従来法だけの点は yellow に見える。隠れた点は、凡例のクリックで上の点を消して確かめる。
+- **重なり**：同じ位置の点は、後に描いた色だけが見える。今は自動追跡を後に描くので、2つの手法が同じ点を選んだ所は green、手動選択だけの点は magenta に見える。隠れた点は、凡例のクリックで上の点を消して確かめる。
 - **凡例**：描画領域の中に置く（[`rules/figures.md`](rules/figures.md) の「凡例」）。凡例には実際の点のハンドルを渡す。`SizeData` が1でも、凡例の点は見える大きさで描かれる。凡例用に別の点を描くと、`togglevisibility` がその点だけを切り替え、実際の点が消えなくなる。凡例が点を隠すときは `Location="best"` にする（切り出しの図では、右上だと上隣の溝の点を隠した）。
 - **タイトル**：[`rules/figures.md`](rules/figures.md) の「タイトル」の形で書く。切り出しの図のように幅に収まらないときは、`["Groove on image: manual vs tracking", "(original, ...)"]` のように2行に分ける。
 
