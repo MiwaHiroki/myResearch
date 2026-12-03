@@ -42,6 +42,12 @@
 %            OVERWRITE=true・MAKE_FIGS.crop=false で波形の2枚（M6・M8）だけを作り直した
 % 2026/12/01 ユーザーの決定で、波形の図の y が変わった列の丸そのものを描かないようにした。
 %            OVERWRITE=true・MAKE_FIGS.crop=false で波形の2枚（M6・M8）だけを作り直した
+% 2026/12/03 ユーザーの決定（docs/rules/figures.md の「色」）で、直した後（幅の上限 4）を溝の選び方の色にし
+%            （track は写真の上 green・白い背景 [0 0.65 0]、hist は写真の上 orange・白い背景 [0.95 0.45 0]）、
+%            直す前（幅の上限 8）を灰色（COLOR_BEFORE_PHOTO・COLOR_BEFORE_WAVE。表に無いので、issue の素材ファイルに
+%            書いた）にした。前は、直す前が yellow・赤橙、直した後が magenta・青だった。色は、データの
+%            溝の選び方（DATA_KIND）ごとに決まる（COLOR_AFTER_PHOTO・COLOR_AFTER_WAVE）。
+%            OVERWRITE=true で5枚（M6・M8 の切り出しと波形、M9 の切り出し）を作り直した。色以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -86,6 +92,12 @@ EXPECT.amp1     = struct("t1014", [1 0], "h1104", [32 0]);
 EXPECT_RUN_AMP  = [1.0349 0.4316; 1.2284 0.7770; 0.0801 0.2846];  % TARGETS の順。区間の |振幅| の最大
 EXPECT_TOL = 5e-4;      % EXPECT_RUN_AMP と比べるときの誤差
 
+% 色（docs/rules/figures.md の「色」。直した後は、溝の選び方の色。直す前の灰色は表に無い）
+COLOR_AFTER_PHOTO = struct("track", "green", "hist", [1 0.5 0]);        % 写真の上
+COLOR_AFTER_WAVE = struct("track", [0 0.65 0], "hist", [0.95 0.45 0]);  % 白い背景
+COLOR_BEFORE_PHOTO = [0.75 0.75 0.75];   % 直す前（幅の上限 8）の点。写真の上
+COLOR_BEFORE_WAVE = [0.5 0.5 0.5];       % 直す前の波形の線。白い背景
+
 % 図（評価スクリプトと同じ値）
 X_MARGIN = 30;          % 切り出しの、区間の両端から外への幅 [px]
 Y_HALF = 14;            % 切り出しの、溝の y を中心にした高さの半分 [px]（隣の溝の手前まで）
@@ -110,8 +122,8 @@ STYLE = struct("figSizeCrop", [16 13], "figSizeWave", [16 8], "markerSize", MARK
     "lineWidthBefore", LINE_WIDTH_BEFORE, "lineWidthAfter", LINE_WIDTH_AFTER, "lineWidthAux", LINE_WIDTH_AUX, ...
     "lineWidthPath", LINE_WIDTH_PATH, ...
     "waveMarkerSize", WAVE_MARKER_SIZE, "ampLimStep", AMP_LIM_STEP, ...
-    "colorAll", "cyan", "colorBefore", "yellow", "colorAfter", "magenta", ...
-    "colorWaveBefore", [0.85 0.33 0.10], "colorWaveAfter", [0 0.45 0.74]);
+    "colorAll", "cyan", "colorBefore", COLOR_BEFORE_PHOTO, "colorAfter", COLOR_AFTER_PHOTO.track, ...
+    "colorWaveBefore", COLOR_BEFORE_WAVE, "colorWaveAfter", COLOR_AFTER_WAVE.track);   % 直した後の色は、図ごとに DATA_KIND で選ぶ
 OVERWRITE = false;      % 同じ名前の図を上書きするか（作り直すときだけ true にする）
 
 % タイトル・凡例の表記（docs/rules/figures.md の語彙表の「表記」の列）
@@ -264,6 +276,9 @@ for iTarget = 1:numel(TARGETS)
         cycName = ""; cycTitle = "";
         partName = "_img" + i; partTitle = "photo " + i;
     end
+    figStyle = STYLE;   % 直した後の色を、溝の選び方に合わせる
+    figStyle.colorAfter = COLOR_AFTER_PHOTO.(DATA_KIND(d));
+    figStyle.colorWaveAfter = COLOR_AFTER_WAVE.(DATA_KIND(d));
     condName = UPSAMPLING + "_" + BOUND + "_" + METHOD + "_" + DATA_KIND(d) + cycName + "_" + DATA_MMDD(d);
     condTitle = LABEL.(UPSAMPLING) + ", " + LABEL.(BOUND) + ", " + LABEL.(METHOD) + ", " + ...
         LABEL.(DATA_KIND(d)) + cycTitle + ", data " + DATA_MMDD(d);
@@ -295,7 +310,7 @@ for iTarget = 1:numel(TARGETS)
     % タイトルは図の幅に収まらないので3行に分ける（書く情報と順は、名前と同じ。評価の図と同じ分け方）
     if MAKE_FIGS.crop
         fig = plotCrop(photos{i}, xr, yr, DET.before{i}.pks, selB, selA, [A.x(k), A.y(k)], ...
-            STYLE, LABEL, ["Groove on image: " + vsTitle, "(" + condTitle + ",", ...
+            figStyle, LABEL, ["Groove on image: " + vsTitle, "(" + condTitle + ",", ...
             partTitle + sprintf(", %d-%d ms)", msRange)]);
         saveAndClose(fig, saveDir, "grooveOnImage_" + vsName + "_" + condName + partName + ...
             sprintf("_%d-%dms", msRange), EXPECTED_NAMES, OVERWRITE);
@@ -304,7 +319,7 @@ for iTarget = 1:numel(TARGETS)
     % 外れ値を含む区間と、LONG_RUN 列以上続く区間の波形
     if MAKE_FIGS.wave && (c.numOutliers > 0 || c.numCols >= LONG_RUN)
         tr = [floor(c.tStartMs - WAVE_MARGIN_MS), ceil(c.tEndMs + WAVE_MARGIN_MS)];
-        fig = plotWave(B, A, tr, EXACT, STYLE, LABEL, ["Waveform: " + vsTitle, ...
+        fig = plotWave(B, A, tr, EXACT, figStyle, LABEL, ["Waveform: " + vsTitle, ...
             "(" + condTitle + ", " + partTitle + sprintf(", %d-%d ms)", tr)]);
         saveAndClose(fig, saveDir, "waveform_" + vsName + "_" + condName + partName + ...
             sprintf("_%d-%dms", tr), EXPECTED_NAMES, OVERWRITE);
@@ -544,7 +559,7 @@ function fig = plotCrop(photo, xr, yr, pksAll, selB, selA, pathA, style, label, 
     lgd.ItemHitFcn = @togglevisibility;
 end
 
-function fig = plotWave(B, A, tr, exact, style, label, titleLines)
+function fig = plotWave(B, A, tr, ~, style, label, titleLines)
 % 時間 tr [ms] の範囲の、直す前と後の振幅を重ねる。y が変わった列を塗りつぶした丸で示し、写真の境目に
 % 縦の細い実線を引く（補助の線はデータの線より細くする。docs/rules/figures.md「線と点」）。振幅の軸は 0 を中心に
 % 上下対称にする（同「軸の範囲」）
@@ -561,7 +576,7 @@ function fig = plotWave(B, A, tr, exact, style, label, titleLines)
     names(end+1) = label.before;
     h(end+1) = plot(ax, A.timeMs(k), A.amp(k), "-", Color=style.colorWaveAfter, LineWidth=style.lineWidthAfter);
     names(end+1) = label.after;
-    % y が変わった列の丸は描かない（ユーザーの決定、2026-12-01）。exact・style.waveMarkerSize は使わない
+    % y が変わった列の丸は描かない（ユーザーの決定、2026-12-01）。第4引数（誤差）・style.waveMarkerSize は使わない
     edges = k(diff([B.photo(k); NaN]) ~= 0 | diff([B.groove(k); NaN]) ~= 0);
     edges = edges(edges < k(end));
     hb = gobjects(0,1);

@@ -10,6 +10,10 @@
 %
 % 前提：Research.prj を開いていること（撮影画像が MATLAB のパス上にあること。reconstructImage で読み直す）。
 % 2026/12/02作成
+% 2026/12/03 ユーザーの決定（docs/rules/figures.md の「色」）で、色を表の色にそろえた。選んだ溝底点（COLOR_SEL）は
+%            自動追跡の green、溝底範囲の始め・終わりは red・yellow のままである。3列の縦線の色は、MATLAB の既定の
+%            色の順番に任せず、同じ値を COLOR_COLUMNS にした（値は前と同じ。暗度の立体表示 wideBottomOutlierDarkness3d.m
+%            の凡例の3列と対応する）。OVERWRITE=true で作り直した。色以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -20,7 +24,7 @@ DATE = "2026-1014";     % 読み込む結果の日付（experiments/<DATE>/）
 DATE_MMDD = extractAfter(DATE, "-");
 UPSAMPLING = "origD"; BOUND = "inclBound"; METHOD = "centroid"; SELECTION = "track";  % 名前の条件（語彙表の語）
 I_IMG = 8;              % 写真の番号
-PROFILE_X = [1861 1862 1865]; % 暗度の分布を描いた列。この順に MATLAB の既定の色を使う
+PROFILE_X = [1861 1862 1865]; % 暗度の分布を描いた列。この順に COLOR_COLUMNS の色を使う
 Y_RANGE = [280 295];    % 表示する y の範囲 [px]
 X_CENTER = 1863;        % 表示する x の中心 [px]（正方形にする）
 FIG_SIZE = [8 8.5];     % 図の大きさ [cm]
@@ -28,7 +32,9 @@ FONT_SIZE = 9;          % 目盛りの文字 [pt]（MATLAB の既定）
 LINE_WIDTH_AUX = 1;     % 列を示す縦線の太さ [pt]
 MARKER_SIZE = 30;       % 点の大きさ（scatter の SizeData。すべての種類で同じ）
 COLOR_RANGE = struct("start","red","end","yellow");  % 溝底範囲の始めと終わり（M2 と同じ）
-COLOR_SEL = "green";    % 選んだ溝底点（M2 の幅5以上の点と同じ色）
+COLOR_SEL = "green";    % 選んだ溝底点（自動追跡の色。docs/rules/figures.md の「色」の、写真の上の表）
+COLOR_COLUMNS = [0 0.447 0.741; 0.85 0.325 0.098; 0.929 0.694 0.125];  % 3列の縦線の色（PROFILE_X の順。表に無い。
+                        % MATLAB の既定の最初の3色。wideBottomOutlier.m の M3、wideBottomOutlierDarkness3d.m と同じ）
 LEGEND_LOCATION = "northeast";
 OVERWRITE = false;      % 同じ名前の図を上書きするか（作り直すときだけ true にする）
 
@@ -80,7 +86,7 @@ axis(ax, "image");
 xlim(ax, xLim); ylim(ax, yLim);
 ax.FontSize = FONT_SIZE;
 hold(ax, "on");
-colors = ax.ColorOrder;
+colors = COLOR_COLUMNS;
 for k = 1:numel(PROFILE_X)
     xline(ax, PROFILE_X(k), "-", Color=colors(k,:), LineWidth=LINE_WIDTH_AUX);
 end

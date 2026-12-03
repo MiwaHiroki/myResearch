@@ -34,6 +34,11 @@
 %            $y$ range …, width … px）。OVERWRITE=true で M3 だけを作り直した（MAKE_FIGS.crop=false）
 % 2026/12/01 ユーザーの依頼（12/08 のスライドで、M3 と写真の図を上下に並べる）で、M3 の図の高さを 10 cm から
 %            8 cm にした（FIG_SIZE_PROFILE）。OVERWRITE=true で M3 だけを作り直した（MAKE_FIGS.crop=false）
+% 2026/12/03 ユーザーの決定（docs/rules/figures.md の「色」）で、M2 の自動追跡の点を green にし、幅が WIDE_MIN 以上の
+%            点だけを別の色（COLOR_WIDE。「色」の表に無いので、issue の素材ファイルに書いた）で描き分けた
+%            （前は、幅が WIDE_MIN 未満が magenta、以上が green。magenta は手動選択の色）。M3 の3列の色は、
+%            MATLAB の既定の色の順番に任せず、同じ値を COLOR_COLUMNS にした（値は前と同じ）。
+%            OVERWRITE=true で M2・M3 を作り直した。色以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -73,11 +78,14 @@ LINE_WIDTH_DATA = 1;    % 暗さの折れ線の太さ [pt]（docs/rules/figures.
 LINE_WIDTH_AUX = 0.5;   % しきい値と重心の線の太さ [pt]（補助の線。データの線より細い実線）
 PROFILE_MARKER_SIZE = 4; % 暗さの点の大きさ（plot の MarkerSize。塗りつぶす）
 
-% 色（docs/groove-on-image.md と同じ。幅の広い選んだ点の色だけ、このスクリプトで決めた）
+% 色（docs/rules/figures.md の「色」の、写真の上の表。幅の広い選んだ点の色と、M3 の3列の色は表に無い）
 COLOR_ALL = "cyan";                                  % すべての溝底点
 COLOR_RANGE = struct("start","red","end","yellow");  % 溝底範囲の始めと終わり
-COLOR_TRACK = "magenta";                             % 自動追跡で選んだ溝底点（幅が WIDE_MIN 未満）
-COLOR_WIDE = "green";                                % 自動追跡で選んだ溝底点（幅が WIDE_MIN 以上）
+COLOR_TRACK = "green";                               % 自動追跡で選んだ溝底点（幅が WIDE_MIN 未満）
+COLOR_WIDE = [0.4 0.4 1];                            % 自動追跡で選んだ溝底点のうち、幅が WIDE_MIN 以上のもの（表に無い）
+COLOR_COLUMNS = [0 0.447 0.741; 0.85 0.325 0.098; 0.929 0.694 0.125];  % M3 の3列（PROFILE_X の順）の線の色（表に無い。
+                                                     % MATLAB の既定の最初の3色。wideBottomOutlierRangeColumns.m・
+                                                     % wideBottomOutlierDarkness3d.m の3列の色と同じ）
 FONT_SIZE = 9;          % 目盛りの文字 [pt]。軸ラベル・タイトルはその 1.1 倍、凡例は 0.9 倍（MATLAB の既定）
 MAKE_FIGS = struct("crop",true,"profile",true); % 作る図（crop は M2、profile は M3）。片方だけ作り直すときに使う
 OVERWRITE = false;      % 同じ名前の図を上書きするか（作り直すときだけ true にする）
@@ -200,7 +208,7 @@ disp(array2table([yProfile, darkness(yProfile,PROFILE_X)],'VariableNames',["y", 
 msRange = msRangeOf(PROFILE_X);
 styleProfile = struct("figSize",FIG_SIZE_PROFILE,"dLim",D_LIM,"dTick",D_TICK,"legendLocation",LEGEND_LOCATION_PROFILE, ...
     "fontSize",FONT_SIZE,"lineWidthData",LINE_WIDTH_DATA,"lineWidthAux",LINE_WIDTH_AUX, ...
-    "markerSize",PROFILE_MARKER_SIZE);
+    "markerSize",PROFILE_MARKER_SIZE,"colors",COLOR_COLUMNS);
 if MAKE_FIGS.profile
     fig = plotProfiles(darkness,yProfile,info,cond.dThresh,styleProfile, ...
         ["Darkness profile", "(" + condTitle + ", data " + DATE_MMDD + ", photo " + I_IMG + sprintf(", %d-%d ms)",msRange)]);
@@ -299,7 +307,7 @@ function fig = plotProfiles(darkness,yProfile,info,dThresh,style,titleLines)
     tl = tiledlayout(fig,1,1,Padding="compact");
     ax = nexttile(tl);
     ax.FontSize = style.fontSize;
-    colors = ax.ColorOrder;
+    colors = style.colors;
     numCols = height(info);
     hLine = gobjects(numCols,1);
     hCentroid = gobjects(numCols,1);
