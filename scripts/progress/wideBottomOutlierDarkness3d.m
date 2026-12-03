@@ -13,6 +13,8 @@
 %
 % 前提：Research.prj を開いていること（撮影画像が MATLAB のパス上にあること。reconstructImage で読み直す）。
 % 2026/12/01作成
+% 2026/12/02 ユーザーの指定で、写真に重ねた図と対応させるため、溝底点（重心）とそれを結ぶ線を黒から緑にし、
+%            凡例を tracking にした。OVERWRITE=true で作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -34,8 +36,9 @@ FIG_SIZE = [12 11];     % 図の大きさ [cm]
 FONT_SIZE = 9;          % 目盛りの文字 [pt]（MATLAB の既定）
 LINE_WIDTH_DATA = 1.5;  % 3列の線と重心の線の太さ [pt]
 MARKER_SIZE = 3;        % 3列の点の大きさ（plot の MarkerSize。塗りつぶす）
+COLOR_SEL = "green";    % 溝底点（重心）とそれを結ぶ線の色。写真に重ねた図（wideBottomOutlierRangeColumns.m）の溝底点と同じ
 LEGEND_LOCATION = "northeast";
-OVERWRITE = false;      % 同じ名前の図を上書きするか（作り直すときだけ true にする）
+OVERWRITE = false;    % 同じ名前の図を上書きするか（作り直すときだけ true にする）
 
 THEME = "grooveBottomDetection";
 saveDir = figureDir(rootFolder, "progress", THEME);
@@ -99,7 +102,7 @@ for j = 1:numel(PROFILE_X)
     h(end+1) = plot3(ax, ys, repmat(x, size(ys)), D(ys, x), "-o", Color=colors(j,:), ...
         LineWidth=LINE_WIDTH_DATA, MarkerSize=MARKER_SIZE, MarkerFaceColor=colors(j,:)); %#ok<SAGROW>
 end
-h(end+1) = plot3(ax, cen, xs, dCen, "k-d", LineWidth=LINE_WIDTH_DATA, MarkerSize=4, MarkerFaceColor="k");
+h(end+1) = plot3(ax, cen, xs, dCen, "-o", Color=COLOR_SEL, LineWidth=LINE_WIDTH_DATA, MarkerSize=4, MarkerFaceColor=COLOR_SEL);
 h(end+1) = patch(ax, Y_RANGE([1 2 2 1]), X_RANGE([1 1 2 2]), dTh*[1 1 1 1], "k", ...
     FaceAlpha=PLANE_ALPHA, EdgeColor="k", LineWidth=0.5);
 hold(ax, "off");
@@ -110,7 +113,7 @@ ax.FontSize = FONT_SIZE;
 xlabel(ax, "$y$ [px]"); ylabel(ax, "$x$ [px]"); zlabel(ax, "Darkness $D$");
 title(ax, ["Groove on darkness (3D)", "(" + LABEL.(UPSAMPLING) + ", " + LABEL.(BOUND) + ", " + LABEL.(METHOD) + ...
     ", " + LABEL.(SELECTION) + ",", "data " + DATE_MMDD + ", photo " + I_IMG + sprintf(", %d-%d ms)", msRange)]);
-legend(ax, h, ["$x$ = " + PROFILE_X, "centroid", "$D_\mathrm{th}$ = " + dTh], ...
+legend(ax, h, ["$x$ = " + PROFILE_X, LABEL.(SELECTION),"$D_\mathrm{th}$ = " + dTh], ...
     Location=LEGEND_LOCATION, FontSize=FONT_SIZE*0.9);
 ax.Toolbar.Visible = "off";
 
