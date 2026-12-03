@@ -4,7 +4,7 @@
 
 進捗報告のスライドは Typst で書き、PDF にして Google Drive に上げる。Claude は、報告のフォルダ、スライドの下書き、PDF を用意する。ユーザーは、図と文言を直し、Drive にアップロードする。Google Drive と Claude は連携しない。
 
-この文書には、フォルダの構成、作業の流れと分担、ユーザー向けの Typst の書き方、テンプレートの中身をまとめる。Claude が守るルールは [`rules/slides.md`](rules/slides.md) に、Claude の手順は skill `make-progress-slides` に書いてある。
+この文書には、フォルダの構成、作業の流れと分担、ユーザー向けの Typst の書き方、テンプレートの中身をまとめる。Claude が守るルールは [`rules/slides.md`](rules/slides.md) に、メインセッションの手順は skill `make-progress-slides` に、スライドを書くエージェントの手順は [`.claude/agents/slide-writer.md`](../.claude/agents/slide-writer.md) に書いてある。
 
 ## フォルダの構成
 
@@ -19,6 +19,7 @@ slides/
     figures/               スライドに載せる図のコピー
     copied/                過去のスライドの画像（ユーザーが置く）
     extras/                スライドに載せないが、報告で見せるもの（音声、.fig）
+    notes.md               ユーザーの指摘の記録（Claude が書く。アップロードしない）
 ```
 
 - `slides/` の下は、すべて git で管理する。他の PC と共有でき、`.typ` を直した履歴も残るためである。
@@ -31,20 +32,20 @@ slides/
 
 分担は最初の案で、これから話し合って直していく。
 
-1. ユーザーが、スライドを作るよう Claude に頼む。
-2. Claude が、報告日を `docs/progress/.state.json` の次回の報告日から決め、報告のフォルダを作る。報告日が未定なら、日付を `MMDD` のままにして作る。
-3. Claude が、スライドの下書きを作る。
-   - (1) 前回のスライドの最後の1枚（次回までの ToDo）を、2枚目にコピーする。
-   - (2) 進捗ログ（`docs/progress/`）、進捗報告用の図（`results/figures/progress/`）、issue の進捗報告の素材（受け渡しフォルダの `progress-material.md`）から、詳細のスライドを作る。素材は、issue の作業中に Claude が出した図の候補から、ユーザーが選んで用意したものである（skill `progress-material`）。
-   - (3) 最後に、次回までの ToDo を書くスライドを、空のまま置く。
-4. ユーザーが、コピーする過去のスライドを決める。
+Claude の側は、メインセッション（main）とエージェントで分担する。main は、ユーザーとのやり取り、ルールの更新、図を作るかの判断、コミットを受け持つ。スライドを書くエージェント `slide-writer` は、材料を読むこと、`.typ` を書くこと、PDF を作って確かめることを受け持つ。issue の素材の図は、エージェント `illustrator` が作る。1つのセッションのコンテキストが、スライドの材料とページの画像で埋まらないようにするためである。
+
+1. issue の作業中に、進捗報告の素材をためる。main が図の候補を出し、ユーザーが選び、`illustrator` が図を作って、受け渡しフォルダの `progress-material.md` に書く（skill `progress-material`）。
+2. ユーザーが、スライドを作るよう Claude に頼む。
+3. main が、報告日を `docs/progress/.state.json` の次回の報告日から決め、報告のフォルダを作る。報告日が未定なら、日付を `MMDD` のままにして作る。
+4. `slide-writer` が材料を読み、報告の論点の案と、スライドの流れの案（タイトルと1行の要旨）を作る。材料は、進捗ログ（`docs/progress/`）、進捗報告用の図（`results/figures/progress/`）、issue の受け渡しフォルダ（`plan.md`、`eval-report-<n>.md`、`follow-ups.md`、`progress-material.md` など）である。
+5. ユーザーが、main から論点と流れの案を見せてもらい、直して了承する。コピーする過去のスライドも、ここで決める。
    - (a) Google Slides で作った回は、そのスライドの画像（PNG）か1ページの PDF を、`copied/<MMDD>_p<ページ番号>.png` の名前で置く。
    - (b) Typst で作った回は、どの回の何ページかを Claude に伝える。
-5. Claude が、コピーしたスライドを入れる。
-6. ユーザーが、プレビューを見ながら、図と文言を直す。直したい所を Claude に頼んでもよい。
-7. Claude が PDF を作り、すべてのページを確かめる。
-8. ユーザーが、報告のフォルダのうち `.typ` 以外のファイルを、Drive にアップロードする。
-9. 打ち合わせが終わったら、ユーザーが最後のスライドに、次回までの ToDo を書く（Claude に書いてもらってもよい）。そのあと PDF を作り直し、コミットする。Drive の PDF も新しくしたいときは、作り直した PDF を上げ直す。
+6. `slide-writer` が、了承された流れで下書きを作る。2枚目に前回の ToDo を、最後に空の ToDo のスライドを置く。PDF を作り、すべてのページと数値を確かめる。足りない図は、案として返す。
+7. 足りない図は、ユーザーが作るかを決める。issue の素材にする図は `illustrator` が、それ以外の図は main が作る。
+8. ユーザーが、PDF を見て直しを伝える。プレビューを見ながら、自分で図と文言を直してもよい。main は指摘を報告のフォルダの `notes.md` に書きため、ほかの回にも効く決まりはルールに足す。直しは `slide-writer` が行う。
+9. ユーザーが、報告のフォルダのうち `.typ` と `notes.md` 以外のファイルを、Drive にアップロードする。
+10. 打ち合わせが終わったら、ユーザーが最後のスライドに、次回までの ToDo を書く（Claude に書いてもらってもよい）。そのあと PDF を作り直し、コミットする。Drive の PDF も新しくしたいときは、作り直した PDF を上げ直す。
 
 ### 最後のスライド（ToDo）の受け渡し
 
