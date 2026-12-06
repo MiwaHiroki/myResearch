@@ -48,16 +48,19 @@
 ]
 
 #slide(title: [外れ値付近の溝底範囲], title-note: [（1周分、8枚目の写真）])[
-  #side-text[
-    図：溝底範囲の#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]と自動追跡で選んだ溝底点（下）と、その写真（上）
+  #side-text(left: 400pt)[
+    図：溝底範囲の#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]と、手動と自動追跡で選んだ溝底点（下）と、その写真（上）
 
-    - #cl(fig-blue)[幅5以上]の溝底範囲から求めた点が、#cl(fig-green)[幅4以下]の溝底範囲から求めた点や溝底の暗い線より下に位置する
-    - 溝底範囲の終わりが、溝底の下側の明るさが中程度の領域（溝の斜面？）まで延びている
+    - 自動追跡だけが選んだ3点が、溝底の暗い線の下端に位置する \
+      #note[ほかの列では、どちらも同じ点を選ぶ]
+    - この3列では、溝底範囲の終わりが溝底の下側（溝の斜面？）まで延びる
+
+    →外れ値は溝の選び方によらず、溝底範囲が広くなった溝底点そのものから生じる
   ]
 
   #fig-at(
-    ..cell-side(),
-    image("figures/grooveOnImage_origD_inclBound_centroid_track_1014_img8_715-716ms_grooveBtmRange.png"),
+    ..cell-side(left: 400pt),
+    image("figures/grooveOnImage_manualVsTrack_origD_inclBound_centroid_1014_img8_715-716ms_grooveBtmRange.png"),
     marks: (mark-rect(0.49, 0.228, 0.08, 0.11),),
   )
 ]
@@ -67,7 +70,8 @@
     左：写真に重ねた溝底範囲の#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]と#cl(fig-green)[溝底点] \
     #note[縦線：右の図で凡例に示した3列]
   ][
-    右：暗度の立体表示に、溝底点としきい値$D_"th"$の面を重ねたもの
+    右：暗度の立体表示に、溝底点としきい値$D_"th"$の面を重ねたもの \
+    #note[暗度$D = 1 - I \/ 255$（$I$：画素の値0\~255）]
   ]
 
   #fig-at(
@@ -170,7 +174,7 @@
 
 #slide(title: [外れ値が取り除かれた例], title-note: [（1周分）])[
   #cols[
-    左：変更前と#cl(fig-green)[変更後]に選んだ溝底点（下）と、その写真（上）
+    左：#cl(fig-azure)[変更前]と#cl(fig-green)[変更後]に選んだ溝底点（下）と、その写真（上）
   ][
     右：変更前と変更後の波形の一部
   ]
@@ -210,7 +214,7 @@
 
 #slide(title: [幅の上限の変更で対処できない箇所], title-note: [（5周分）])[
   #cols[
-    左：4本目の溝で変更前と#cl(fig-orange)[変更後]に選んだ溝底点（下）と、その写真（上）
+    左：4本目の溝で#cl(fig-azure)[変更前]と#cl(fig-orange)[変更後]に選んだ溝底点（下）と、その写真（上）
   ][
     右：変更前と変更後の波形の一部
   ]
