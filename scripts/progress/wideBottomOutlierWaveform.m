@@ -15,6 +15,9 @@
 % 2026/11/23作成
 % 2026/11/26 ユーザーの決定（docs/rules/figures.md の「線と点」の線の太さの既定値）で、2本の波形の線を
 %            MATLAB の既定の 0.5 pt から 1 pt（LINE_WIDTH）にした。OVERWRITE=true で作り直した
+% 2026/12/03 ユーザーの決定（docs/rules/figures.md の「色」）で、線の色を表の色にした。手動選択を [0.8 0 0.8]、
+%            自動追跡を [0 0.65 0]（COLOR_MANUAL・COLOR_TRACK）にした（前は MATLAB の既定の青・赤橙）。
+%            OVERWRITE=true で作り直した。色以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -33,6 +36,8 @@ Y_MARGIN = 0.05;        % 振幅の範囲の余白。範囲は ±(表示する�
 FIG_SIZE = [14.8 11.1]; % 図の大きさ [cm]（元の図と同じ）
 LEGEND_LOCATION = "northeast"; % 凡例の位置（元の図と同じ。波形にかぶってもよい）
 LINE_WIDTH = 1;         % 波形の線の太さ [pt]（データの線。docs/rules/figures.md「線と点」。元の図は既定の 0.5 pt）
+COLOR_MANUAL = [0.8 0 0.8]; % 手動選択の線の色（docs/rules/figures.md「色」の、白い背景の表）
+COLOR_TRACK = [0 0.65 0];   % 自動追跡の線の色（同上）
 OVERWRITE = false;      % 同じ名前の図を上書きするか（作り直すときだけ true にする）
 
 THEME = "grooveBottomDetection";
@@ -82,9 +87,9 @@ yLim = ceil((yAbsMax + Y_MARGIN)*10)/10;
 fig = createFigure([0 0 FIG_SIZE]);
 tl = tiledlayout(fig,1,1,Padding="compact");
 ax = nexttile(tl);
-plot(ax,tMs,audioManual.signal,LineWidth=LINE_WIDTH);
+plot(ax,tMs,audioManual.signal,Color=COLOR_MANUAL,LineWidth=LINE_WIDTH);
 hold(ax,"on");
-plot(ax,tMs,audioTrack.signal,LineWidth=LINE_WIDTH);
+plot(ax,tMs,audioTrack.signal,Color=COLOR_TRACK,LineWidth=LINE_WIDTH);
 hold(ax,"off");
 xlim(ax,T_WINDOW);
 ylim(ax,[-yLim yLim]);

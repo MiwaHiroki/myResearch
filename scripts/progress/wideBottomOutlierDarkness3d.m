@@ -15,6 +15,11 @@
 % 2026/12/01作成
 % 2026/12/02 ユーザーの指定で、写真に重ねた図と対応させるため、溝底点（重心）とそれを結ぶ線を黒から緑にし、
 %            凡例を tracking にした。OVERWRITE=true で作り直した
+% 2026/12/03 ユーザーの決定（docs/rules/figures.md の「色」の「暗度を3次元で描く図」）で、カラーバーを付け、
+%            表示範囲（c.Limits）を暗度の軸の範囲（Z_LIM）に合わせた。溝底点の色は自動追跡の green（COLOR_SEL。
+%            前と同じ）。3列の線の色は、MATLAB の既定の色の順番に任せず、同じ値を COLOR_COLUMNS にした
+%            （値は前と同じ。wideBottomOutlier.m の M3、wideBottomOutlierRangeColumns.m の縦線と同じ）。
+%            OVERWRITE=true で作り直した。色とカラーバーの追加以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -27,7 +32,7 @@ UPSAMPLING = "origD"; BOUND = "inclBound"; METHOD = "centroid"; SELECTION = "tra
 I_IMG = 8;              % 写真の番号
 X_RANGE = [1855 1871];  % 表示する x の範囲 [px]
 Y_RANGE = [280 295];    % 表示する y の範囲 [px]（M3 の横軸と同じ）
-PROFILE_X = [1861 1862 1865]; % M3 で暗度の分布を描いた列。この順に MATLAB の既定の色を使う（M3 と同じ）
+PROFILE_X = [1861 1862 1865]; % M3 で暗度の分布を描いた列。この順に COLOR_COLUMNS の色を使う（M3 と同じ）
 Z_LIM = [0.3 0.8];      % 暗度の軸の範囲
 AZ = 20; EL = 40;       % 視点（ユーザーの指定）
 Y_PAD = 2;              % waterfall の裾を表示範囲の外に出すため、y の外側に余分に渡す幅 [px]
@@ -36,7 +41,10 @@ FIG_SIZE = [12 11];     % 図の大きさ [cm]
 FONT_SIZE = 9;          % 目盛りの文字 [pt]（MATLAB の既定）
 LINE_WIDTH_DATA = 1.5;  % 3列の線と重心の線の太さ [pt]
 MARKER_SIZE = 3;        % 3列の点の大きさ（plot の MarkerSize。塗りつぶす）
-COLOR_SEL = "green";    % 溝底点（重心）とそれを結ぶ線の色。写真に重ねた図（wideBottomOutlierRangeColumns.m）の溝底点と同じ
+COLOR_SEL = "green";    % 溝底点（重心）とそれを結ぶ線の色。自動追跡の色（docs/rules/figures.md の「色」の、写真の上の表）。
+                        % 写真に重ねた図（wideBottomOutlierRangeColumns.m）の溝底点と同じ
+COLOR_COLUMNS = [0 0.447 0.741; 0.85 0.325 0.098; 0.929 0.694 0.125];  % 3列の線の色（PROFILE_X の順。表に無い。
+                        % MATLAB の既定の最初の3色。wideBottomOutlier.m の M3、wideBottomOutlierRangeColumns.m と同じ）
 LEGEND_LOCATION = "northeast";
 OVERWRITE = false;    % 同じ名前の図を上書きするか（作り直すときだけ true にする）
 
@@ -95,7 +103,7 @@ hold(ax, "on");
 p = waterfall(ax, ysPad', xs', D(ysPad, xs)', Marker=".");
 p.MarkerSize = 4;
 colormap(ax, flipud(gray)); clim(ax, [0 1]);
-colors = ax.ColorOrder;
+colors = COLOR_COLUMNS;
 h = gobjects(0,1);
 for j = 1:numel(PROFILE_X)
     x = PROFILE_X(j);
@@ -110,6 +118,7 @@ xlim(ax, Y_RANGE); ylim(ax, X_RANGE); zlim(ax, Z_LIM);
 view(ax, AZ, EL);
 grid(ax, "on"); box(ax, "on");
 ax.FontSize = FONT_SIZE;
+c = colorbar(ax); c.Limits = Z_LIM;   % カラーバーには図に出ている暗度の範囲だけを出す（clim は [0 1] のまま）
 xlabel(ax, "$y$ [px]"); ylabel(ax, "$x$ [px]"); zlabel(ax, "Darkness $D$");
 title(ax, ["Groove on darkness (3D)", "(" + LABEL.(UPSAMPLING) + ", " + LABEL.(BOUND) + ", " + LABEL.(METHOD) + ...
     ", " + LABEL.(SELECTION) + ",", "data " + DATE_MMDD + ", photo " + I_IMG + sprintf(", %d-%d ms)", msRange)]);
