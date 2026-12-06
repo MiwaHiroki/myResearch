@@ -218,6 +218,7 @@
 #let fig-magenta = rgb("#FF00FF")
 #let fig-cyan = rgb("#00B8E6")
 #let fig-green = rgb("#00C000")
+#let fig-azure = rgb("#0080FF") // 鮮やかな青 [0 0.5 1]。issue #35 の「変更前（幅の上限8）」の色（2026-12-06 ユーザーが決めた）
 
 // 図の中のデータを指す語に、その色の下線を引く。「変更前（黄）」と色の名前を書く代わりに使う。
 //   #cl(fig-yellow)[変更前]

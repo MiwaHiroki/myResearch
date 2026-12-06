@@ -1,5 +1,5 @@
 % wideBottomOutlierRangeColumns.m
-% 進捗報告用（12/08 のスライド）。issue #35 の外れ値付近（1014 の写真8、x=1855〜1871、y=280〜295）の写真に、
+% 進捗報告用（12/08 のスライド）。issue #35 の外れ値付近（1014 の写真8。2026/12/06 から x=1857〜1869、y=281〜292）の写真に、
 % 下から順に、暗度の分布を描いた3列（x=1861・1862・1865）の縦線、溝底範囲の始め（赤）と終わり（黄）、
 % 自動追跡で選んだ溝底点（緑）を重ねて、results/figures/progress/grooveBottomDetection/ に保存する。
 % 写真と縦線は wideBottomOutlierProfileColumns.m の図、溝底範囲と点の色は wideBottomOutlier.m の M2 の図と同じにし、
@@ -14,6 +14,9 @@
 %            自動追跡の green、溝底範囲の始め・終わりは red・yellow のままである。3列の縦線の色は、MATLAB の既定の
 %            色の順番に任せず、同じ値を COLOR_COLUMNS にした（値は前と同じ。暗度の立体表示 wideBottomOutlierDarkness3d.m
 %            の凡例の3列と対応する）。OVERWRITE=true で作り直した。色以外は変えていない
+% 2026/12/06 ユーザーの依頼（12/08 のスライドの p6 左）で、溝底範囲が広がっている所がはっきり分かるように、表示する範囲を
+%            y=280〜295 から y=281〜292（Y_RANGE。x は x=1863 を中心に同じ幅の正方形）に狭め、点の大きさを
+%            30 から 60（MARKER_SIZE）にした。OVERWRITE=true で作り直した。範囲と点の大きさ以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -25,12 +28,12 @@ DATE_MMDD = extractAfter(DATE, "-");
 UPSAMPLING = "origD"; BOUND = "inclBound"; METHOD = "centroid"; SELECTION = "track";  % 名前の条件（語彙表の語）
 I_IMG = 8;              % 写真の番号
 PROFILE_X = [1861 1862 1865]; % 暗度の分布を描いた列。この順に COLOR_COLUMNS の色を使う
-Y_RANGE = [280 295];    % 表示する y の範囲 [px]
+Y_RANGE = [281 292];    % 表示する y の範囲 [px]（溝底範囲が広がった x=1862〜1865 の付近。溝底の暗い線から下の斜面まで）
 X_CENTER = 1863;        % 表示する x の中心 [px]（正方形にする）
 FIG_SIZE = [8 8.5];     % 図の大きさ [cm]
 FONT_SIZE = 9;          % 目盛りの文字 [pt]（MATLAB の既定）
 LINE_WIDTH_AUX = 1;     % 列を示す縦線の太さ [pt]
-MARKER_SIZE = 30;       % 点の大きさ（scatter の SizeData。すべての種類で同じ）
+MARKER_SIZE = 60;       % 点の大きさ（scatter の SizeData。すべての種類で同じ）
 COLOR_RANGE = struct("start","red","end","yellow");  % 溝底範囲の始めと終わり（M2 と同じ）
 COLOR_SEL = "green";    % 選んだ溝底点（自動追跡の色。docs/rules/figures.md の「色」の、写真の上の表）
 COLOR_COLUMNS = [0 0.447 0.741; 0.85 0.325 0.098; 0.929 0.694 0.125];  % 3列の縦線の色（PROFILE_X の順。表に無い。

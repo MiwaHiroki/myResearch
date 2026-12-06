@@ -48,6 +48,9 @@
 %            書いた）にした。前は、直す前が yellow・赤橙、直した後が magenta・青だった。色は、データの
 %            溝の選び方（DATA_KIND）ごとに決まる（COLOR_AFTER_PHOTO・COLOR_AFTER_WAVE）。
 %            OVERWRITE=true で5枚（M6・M8 の切り出しと波形、M9 の切り出し）を作り直した。色以外は変えていない
+% 2026/12/06 ユーザーの決定で、直す前（幅の上限 8）の色を灰色から鮮やかな青にした（COLOR_BEFORE_PHOTO を
+%            [0.1 0.5 1]、COLOR_BEFORE_WAVE を [0 0.5 1] に。灰色は写真の上でも白い背景でも見にくかった）。
+%            OVERWRITE=true で5枚を作り直した。色以外は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -95,8 +98,8 @@ EXPECT_TOL = 5e-4;      % EXPECT_RUN_AMP と比べるときの誤差
 % 色（docs/rules/figures.md の「色」。直した後は、溝の選び方の色。直す前の灰色は表に無い）
 COLOR_AFTER_PHOTO = struct("track", "green", "hist", [1 0.5 0]);        % 写真の上
 COLOR_AFTER_WAVE = struct("track", [0 0.65 0], "hist", [0.95 0.45 0]);  % 白い背景
-COLOR_BEFORE_PHOTO = [0.75 0.75 0.75];   % 直す前（幅の上限 8）の点。写真の上
-COLOR_BEFORE_WAVE = [0.5 0.5 0.5];       % 直す前の波形の線。白い背景
+COLOR_BEFORE_PHOTO = [0.1 0.5 1];   % 直す前（幅の上限 8）の点。写真の上（鮮やかな青）
+COLOR_BEFORE_WAVE = [0 0.5 1];       % 直す前の波形の線。白い背景（鮮やかな青）
 
 % 図（評価スクリプトと同じ値）
 X_MARGIN = 30;          % 切り出しの、区間の両端から外への幅 [px]
