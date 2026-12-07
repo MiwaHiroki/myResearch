@@ -1,7 +1,7 @@
 {
-  "current_file": "2026-1117_1208.md",
-  "period_start": "2026-11-17",
-  "next_report_date": "2026-12-08",
+  "current_file": "2026-1208_MMDD.md",
+  "period_start": "2026-12-08",
+  "next_report_date": null,
   "seen_tips": [
     "e59afaabec194bfabeb203385f476f1995ad96e3",
     "f8e1271f2c5af7ae0ca091731036f65cc1591a6b",
@@ -20,5 +20,5 @@
     "7e618ea8aff2c7af95f39c093e0cc49ad2274352",
     "9a4c3db5301db9395c1e6adc02627f5f87d41ac9"
   ],
-  "next_report_date_last_asked": "2026-11-09"
+  "next_report_date_last_asked": "2026-12-08"
 }
