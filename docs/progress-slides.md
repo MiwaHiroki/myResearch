@@ -68,7 +68,6 @@ Claude に任せないことは、次のとおりである。
 - スライドのデザイン（今のテンプレートは、Google Slides で使っていた見た目を写したもの）
 - どこまで Claude に任せるか
 - タイトルと本文の文言の指針
-- 強調の図形の位置を指定しやすくする仕組み（PowerPoint のルーラーのようなもの）
 
 ## Typst の書き方（ユーザー向け）
 
@@ -180,6 +179,28 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 
 線の太さは `stroke: thick` のように変えられる。`thin`（0.75pt）・`medium`（1.5pt）・`thick`（3pt）は、Google Slides の 1px・2px・4px にあたる。色は `color: black` のように変える。
 
+### ルーラー（位置を読む目盛り）
+
+図の範囲の `top:` や、強調の図形の位置を決めるときは、ルーラーを出す。`.typ` の先頭の `#show: progress-slides` を、次のように書き換える。
+
+```typst
+#show: progress-slides.with(ruler: true)
+```
+
+ルーラーは、Tinymist のプレビューにだけ出る。コマンドで作る PDF には出ないので、`ruler: true` を消し忘れても、アップロードする PDF は変わらない。出るものは、次の3つである。
+
+- 青い方眼：スライドの上の位置を表す。線は 25pt ごとで、100pt ごとに少し濃い。数字は、スライドの左上からの距離（pt）である。`#draw` の座標を読むのに使う。図の下に描くので、図の上には出ない。
+- 緑の破線：図の中の割合（0〜1）を表す。0.1 ごとで、0.5 の線が濃い。`marks:` の位置を読むのに使う。
+- 灰色の破線の枠：`fig-at` が図を置く範囲を表す。枠の左上に、範囲の左端・上端・下端（pt）を書く。例えば「左 31.3  上 195  下 398 pt」は、`cell-left(top: 195pt)` の範囲である。
+
+単位は、`.typ` の値と同じ pt にそろえてある。ルーラーで読んだ数字を、そのまま `.typ` に書ける。
+
+Claude がコマンドでルーラー付きの画像を作るときは、プレビューと同じ入力を渡す（例は 12/08 の15ページ目）。
+
+```bash
+typst compile --root slides --input x-preview='{"theme":"light"}' --pages 15 --ppi 130 slides/progress/2026-1208/20261208.typ "p{p}.png"
+```
+
 ### 過去のスライドをコピーする
 
 Google Slides で作った回のスライドは、画像を `copied/` に置き、次のように書く。右上に赤字で「11/03のスライド」と付く。
@@ -222,19 +243,21 @@ Typst で作った回のスライドは、その回の `.typ` から `#slide(...
 テンプレートは、上から次の順に並んでいる。
 
 1. 値の定義：寸法（`body-left` など）、色、文字の大きさ、線の太さ、行の送り（`line-gap`・`para-gap`）、フォント（`fonts`）。見た目の数値は、ほとんどがここにある。各行のコメントに、値の意味が書いてある。
-2. 全体の設定：`progress-slides`
-3. 位置の指定：`at`、`_resolve`
-4. 強調の図形：`mark-oval` などと `draw`
-5. 文字の飾り：`hl`、`note`、`blank`、表：`tbl`
-6. 図：`fig-at`、`fig`
-7. 図の配置の型：`cell-left` など
-8. スライド：`title-slide`、`slide`、`blank-slide`、`copied-slide`
+2. ルーラー：`_slide-grid`（青い方眼）、`_figure-grid`（緑の割合の目盛り）
+3. 全体の設定：`progress-slides`
+4. 位置の指定：`at`、`_resolve`
+5. 強調の図形：`mark-oval` などと `draw`
+6. 文字の飾り：`hl`、`note`、`blank`、表：`tbl`
+7. 図：`fig-at`、`fig`
+8. 図の配置の型：`cell-left` など
+9. スライド：`title-slide`、`slide`、`blank-slide`、`copied-slide`
 
 テンプレートの中の座標は、スライドの左上を原点とする pt で書いてある。`at(x, y, 中身)` が、ページの余白の分を差し引いて、中身をその座標に置く。
 
 ### 主な関数
 
-- `progress-slides(body)`：全体の設定をする。各回の `.typ` の先頭で `#show: progress-slides` と書くと、その後ろのすべてにこの設定がかかる。決めていることは、次のとおりである。
+- `progress-slides(body, ruler:)`：全体の設定をする。各回の `.typ` の先頭で `#show: progress-slides` と書くと、その後ろのすべてにこの設定がかかる。決めていることは、次のとおりである。
+  - ルーラーを出すか。`ruler: true` で、しかもプレビューのとき（`sys.inputs` に `x-preview` があるとき）だけ出す。この判定を `state` に入れ、方眼はページの `background`（一番下の層）に、割合の目盛りと範囲の枠は `fig-at` の中に描く。
   - ページの大きさ（720pt × 405pt）と余白。余白は、本文の左端・右端・上端に合わせてある。下の余白は 0 である。
   - ページ番号の位置と色。ページ番号は `foreground`（ページの一番上の層）に描くので、図や過去のスライドの画像に隠れない。
   - 文字のフォントと大きさ、行の送り、段落の間。`top-edge`・`bottom-edge` は、1行の箱の高さを文字の大きさにそろえる設定である。行の送りを Google Slides に合わせるために使っている。
