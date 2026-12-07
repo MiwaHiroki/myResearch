@@ -64,6 +64,6 @@
 
 ## 限界
 
-- フックが止めるのは、Claude の Edit・Write・NotebookEdit だけである。Bash・PowerShell のコマンドでファイルを書き換えると止められない。作業セッションは、共有ファイルをコマンドで書き換えない。
+- フックが止めるのは、Claude の Edit・Write・NotebookEdit だけである。Bash・PowerShell のコマンドでファイルを書き換えると止められない。作業セッションは、共有ファイルをコマンドで書き換えない。コマンドで書き換えてしまったときは、返答の終わりに別のフックが見つけて知らせる（[`hooks.md`](hooks.md) の M）。
 - 宣言していないファイルの変更は止めない。`coord status` が「宣言外」として見つけ、司令塔が報告する。
-- フックは `.claude/settings.json` にあるので、この設定を取り込む前に作った worktree では働かない。
+- worktree のセッションも、メインのチェックアウトの `.claude/settings.json` のフックで動く。そのため、作業ブランチでフックを変えても、master にマージするまでは効かない（[`hooks.md`](hooks.md) の「変えるとき・試すとき」）。
