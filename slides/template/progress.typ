@@ -56,10 +56,50 @@
 // 欧文の字は Segoe UI から、Segoe UI に無い字（和文・全角の記号）は Yu Gothic UI から採る。
 #let fonts = ("Segoe UI", "Yu Gothic UI")
 
+// ───────── ルーラー ─────────
+// 位置を読むための目盛り。`#show: progress-slides.with(ruler: true)` で出す。単位は pt（.typ の値と同じ）。
+// Tinymist のプレビューのときだけ出す（sys.inputs に x-preview があるとき）。コマンドで作る PDF には出ない。
+#let _ruler = state("ruler", false)
+#let _ruler-color = rgb(0, 110, 255)
+#let _fig-grid-color = rgb(0, 150, 60)
+#let _frame-color = rgb(80, 80, 80)
+#let _pt(v) = str(calc.round(v / 1pt, digits: 1))
+// スライドの方眼（25pt ごと、100pt ごとに少し濃く）。ページの背景に描くので、図の下に隠れる。
+#let _slide-grid = {
+  let c = _ruler-color
+  for i in range(1, 29) {
+    let x = i * 25pt
+    place(top + left, line(start: (x, 0pt), end: (x, slide-height),
+      stroke: (paint: c.transparentize(if calc.rem(i, 4) == 0 { 45% } else { 78% }), thickness: 0.4pt)))
+    place(top + left, dx: x + 0.8pt, dy: 1pt, text(size: 6pt, fill: c, str(i * 25)))
+  }
+  for j in range(1, 17) {
+    let y = j * 25pt
+    place(top + left, line(start: (0pt, y), end: (slide-width, y),
+      stroke: (paint: c.transparentize(if calc.rem(j, 4) == 0 { 45% } else { 78% }), thickness: 0.4pt)))
+    place(top + left, dx: 1pt, dy: y + 0.8pt, text(size: 6pt, fill: c, str(j * 25)))
+  }
+}
+// 図の中の割合（0〜1）の目盛り。marks: の位置を読むのに使う。
+#let _figure-grid(W, H) = {
+  let c = _fig-grid-color
+  for k in range(0, 11) {
+    let f = k / 10
+    let st = (paint: c.transparentize(if k == 5 { 15% } else { 50% }), thickness: 0.5pt, dash: "dashed")
+    place(top + left, line(start: (W * f, 0pt), end: (W * f, H), stroke: st))
+    place(top + left, line(start: (0pt, H * f), end: (W, H * f), stroke: st))
+    if k > 0 and k < 10 {
+      place(top + left, dx: W * f + 0.8pt, dy: 0.8pt, box(fill: white.transparentize(20%), inset: 0.5pt, text(size: 6pt, fill: c, str(f))))
+      place(top + left, dx: 0.8pt, dy: H * f + 0.8pt, box(fill: white.transparentize(20%), inset: 0.5pt, text(size: 6pt, fill: c, str(f))))
+    }
+  }
+}
+
 // ───────── 全体の設定 ─────────
 
 // main.typ の先頭で `#show: progress-slides` として使う。
-#let progress-slides(body) = {
+#let progress-slides(body, ruler: false) = {
+  _ruler.update(ruler and "x-preview" in sys.inputs)
   set document(author: "三輪尋希")
   set page(
     width: slide-width,
@@ -67,6 +107,7 @@
     // 下の余白は 0（Google Slides と同じく、本文はスライドの下端まで書ける）
     margin: (left: body-left, right: slide-width - body-right, top: body-top, bottom: 0pt),
     // ページ番号は、図や過去のスライドの画像の上に描く
+    background: context if _ruler.final() { _slide-grid },
     foreground: context place(
       top + left,
       dx: 0pt,
@@ -218,6 +259,7 @@
 #let fig-magenta = rgb("#FF00FF")
 #let fig-cyan = rgb("#00B8E6")
 #let fig-green = rgb("#00C000")
+#let fig-azure = rgb("#0080FF") // 鮮やかな青 [0 0.5 1]。issue #35 の「変更前（幅の上限8）」の色（2026-12-06 ユーザーが決めた）
 
 // 図の中のデータを指す語に、その色の下線を引く。「変更前（黄）」と色の名前を書く代わりに使う。
 //   #cl(fig-yellow)[変更前]
@@ -285,6 +327,7 @@
       img
     }))
     for m in marks { m(display-width, display-height) }
+    context if _ruler.final() { _figure-grid(display-width, display-height) }
   })
 }
 
@@ -299,6 +342,11 @@
   let cap = if caption { _caption(_file-name(img), w) } else { none }
   let cap-height = if caption { measure(cap).height + caption-gap } else { 0pt }
   let display-width = calc.min(w, (h - cap-height) / crop-aspect)
+  if _ruler.final() {
+    place(top + left, rect(width: w, height: h, stroke: (paint: _frame-color, thickness: 0.5pt, dash: "dashed")))
+    place(top + left, dx: 1pt, dy: -7pt, text(size: 6pt, fill: rgb(90, 90, 90),
+      "左 " + _pt(x) + "  上 " + _pt(y) + "  下 " + _pt(y + h) + " pt"))
+  }
   box(width: w, height: h, align(center + top, stack(
     spacing: caption-gap,
     _figure-body(img, display-width, aspect, crop, marks),

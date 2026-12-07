@@ -282,6 +282,10 @@
 | 2026-11-26 | main | 書いてよい範囲の外が変わっていないことと、図を確かめた | — |
 | 2026-11-26 | ユーザー | **決定** 作り直した図と素材ファイルは、このままでよい | — |
 | 2026-11-26 | main | M1・M3・M6・M8・M9 を「確認済み」にし、素材ファイルの状態を「完了」にした | [`progress-material.md`](./progress-material.md) |
+| 2026-12-03 | ユーザー | **決定** 12/08 の進捗報告で使う #35 の図を、`docs/rules/figures.md` の新しい「色」の節に合わせて作り直す。変更前と変更後を比べる図では、変更後を手法の色、変更前を灰色にする | — |
+| 2026-12-03 | illustrator | M1・M2・M3・M6・M8・M9 と、p7 の2枚（写真に3列の縦線を重ねた図、暗度の3次元表示）を作り直した（上書き）。手法の色を「色」の表に合わせ、変更前を灰色、M2 の幅5以上の点を青紫にし、3次元表示にカラーバーを足した。色以外は前の図と同じことを fig で確かめた | [`progress-material.md`](./progress-material.md)、`scripts/progress/` の5本、`results/figures/progress/grooveBottomDetection/`（図11枚） |
+| 2026-12-03 | main | 書いてよい範囲の外が変わっていないことと、図を確かめた | — |
+| 2026-12-06 | illustrator | 12/08 のスライドの流れの変更（2026-12-06 のユーザーの決定）に合わせて作り直した。(1) M6・M8・M9 の変更前（幅の上限 8）の色を灰色から鮮やかな青にした（上書き。色以外は同じ）。(2) p5 の新しい図として、手動選択と自動追跡の溝底点を並べた切り出し（新規）を作った。(3) p6 左の図の範囲を y=281〜292 に狭めて拡大した（上書き） | [`progress-material.md`](./progress-material.md)、`scripts/progress/wideBottomOutlierManualVsTrack.m`（新規）・`wideBottomOutlierWidthThresh.m`・`wideBottomOutlierRangeColumns.m`、`results/figures/progress/grooveBottomDetection/` |
 ### 振り返り — 完了
 
 | 日付 | 担当 | 内容 | 成果物 |
