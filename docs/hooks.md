@@ -53,8 +53,8 @@ hooks を変えたときは、この流れを止めないかを確かめる。
 
 ## 変えるとき・試すとき
 
-- hooks は、セッションの開始時に読み込まれる。`.claude/settings.json` を変えても、動いているセッションには効かない。試すときは、新しいセッションを始める。
-- worktree の中のセッションも、メインのチェックアウトの `.claude/settings.json` を読み込み、`$CLAUDE_PROJECT_DIR` もメインのチェックアウトを指す（2026-12-07 に確かめた）。worktree は `.claude/worktrees/` の下にあるためである。そのため、作業ブランチで hooks を変えても、master にマージするまでは、どのセッションにも効かない。マージする前は、上のようにスクリプトを単体で試す。マージした後に、新しいセッションで実際の動きを確かめる。
+- worktree の中のセッションも、メインのチェックアウトの `.claude/settings.json` を読み込み、`$CLAUDE_PROJECT_DIR` もメインのチェックアウトを指す（2026-12-07 に確かめた）。worktree は `.claude/worktrees/` の下にあるためである。そのため、作業ブランチで hooks を変えても、master にマージするまでは、どのセッションにも効かない。マージする前は、下のようにスクリプトを単体で試す。
+- メインのチェックアウトの `.claude/settings.json` が変わると、すでに動いているセッションにも、新しい hooks が効く（2026-12-07、マージの後に、前から動いていたセッションで確かめた）。master にマージした hooks は、すぐにすべてのセッションで動き出すので、マージの前に単体の試験を済ませておく。
 - hook のスクリプトは、メインのチェックアウトから起動されるので、いまのフォルダで git に尋ねると、master の答えが返る。ブランチやリポジトリは、入力の JSON の `cwd` か、編集するファイルのパスから調べる。
 - `guard.ps1` などは、入力の JSON をファイルに書いて `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/guard.ps1 < 入力.json` で試せる。PowerShell のパイプ（`$json | powershell.exe …`）では、日本語が化けて正しく試せない。
 - `.githooks/commit-msg` は、メッセージをファイルに書いて `sh .githooks/commit-msg <ファイル>` で試せる。
