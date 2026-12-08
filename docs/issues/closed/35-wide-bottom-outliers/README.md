@@ -286,6 +286,7 @@
 | 2026-12-03 | illustrator | M1・M2・M3・M6・M8・M9 と、p7 の2枚（写真に3列の縦線を重ねた図、暗度の3次元表示）を作り直した（上書き）。手法の色を「色」の表に合わせ、変更前を灰色、M2 の幅5以上の点を青紫にし、3次元表示にカラーバーを足した。色以外は前の図と同じことを fig で確かめた | [`progress-material.md`](./progress-material.md)、`scripts/progress/` の5本、`results/figures/progress/grooveBottomDetection/`（図11枚） |
 | 2026-12-03 | main | 書いてよい範囲の外が変わっていないことと、図を確かめた | — |
 | 2026-12-06 | illustrator | 12/08 のスライドの流れの変更（2026-12-06 のユーザーの決定）に合わせて作り直した。(1) M6・M8・M9 の変更前（幅の上限 8）の色を灰色から鮮やかな青にした（上書き。色以外は同じ）。(2) p5 の新しい図として、手動選択と自動追跡の溝底点を並べた切り出し（新規）を作った。(3) p6 左の図の範囲を y=281〜292 に狭めて拡大した（上書き） | [`progress-material.md`](./progress-material.md)、`scripts/progress/wideBottomOutlierManualVsTrack.m`（新規）・`wideBottomOutlierWidthThresh.m`・`wideBottomOutlierRangeColumns.m`、`results/figures/progress/grooveBottomDetection/` |
+| 2026-12-08 | illustrator | 12/08 のスライドに足す図（ユーザーの決定、2026-12-08）として、幅の上限 8 → 4 の前後の、全区間の波形（M11）とスペクトログラム（M12）を、1周分（1014）と5周分（1104）で作った（図4枚）。保存したクリック位置から溝の選択をやり直し、直す前は保存した結果と差 0、外れ値と \|振幅\| の数は評価の値と同じだった。直す前（青）の上に直した後（自動追跡 green・ヒストグラム橙）を重ねた。凡例が最も高い外れ値に重ならないよう、振幅の軸を最大の 1.8 倍にした（1014 は ±1.9、1104 は ±2.4） | [`progress-material.md`](./progress-material.md)、`scripts/progress/widthThreshFullSection.m`（新規）、`results/figures/progress/grooveBottomDetection/`（図4枚） |
 ### 振り返り — 完了
 
 | 日付 | 担当 | 内容 | 成果物 |
