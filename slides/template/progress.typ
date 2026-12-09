@@ -23,6 +23,7 @@
 #let caption-color = rgb("#666666") // 図の下のファイル名
 #let mark-color = rgb("#FF0000") // 強調の図形（赤）
 #let highlight-color = rgb("#F4CCCC") // 文字の背景の強調
+#let hidden-fill = rgb("#D9D9D9") // 非表示のスライドの背景（発表では飛ばすスライド）
 
 // ───────── 文字の大きさ ─────────
 #let title-size = 28pt
@@ -427,8 +428,13 @@
 // title-pre-note はタイトルの前に、title-note と同じ細い字で書く文字（「（参考）」）。
 // copied-from に "MM/DD" を渡すと、右上に赤字で「MM/DDのスライド」と書く
 // （Typst で作った過去のスライドを、ソースごとコピーしたとき）。
-#let slide(title: none, title-note: none, title-pre-note: none, copied-from: none, body) = {
+// hidden: true にすると、背景を灰色にする（非表示のスライド）。Typst には非表示の設定が無いので、
+// 発表では飛ばしてよいスライドであることを、背景の色で示す。聞かれたら見せる数値や表を載せる。
+#let _hidden-background = at(0pt, 0pt, rect(width: slide-width, height: slide-height, fill: hidden-fill, stroke: none))
+
+#let slide(title: none, title-note: none, title-pre-note: none, copied-from: none, hidden: false, body) = {
   pagebreak(weak: true)
+  if hidden { _hidden-background }
   if title != none {
     at(24.5pt, 20pt, box(width: 671pt, height: 48.5pt, inset: (left: 6.8pt), align(left + horizon, {
       if title-pre-note != none { text(size: title-size, weight: "regular", title-pre-note) }
@@ -442,8 +448,9 @@
 }
 
 // 白紙。
-#let blank-slide(body) = {
+#let blank-slide(hidden: false, body) = {
   pagebreak(weak: true)
+  if hidden { _hidden-background }
   body
 }
 
