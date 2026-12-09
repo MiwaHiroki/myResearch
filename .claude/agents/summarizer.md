@@ -20,7 +20,7 @@ effort: medium
 ## 最初に読むもの
 
 1. `CLAUDE.md`（全体の構成、作業の約束ごと）
-2. `docs/rules/communication.md`、`docs/rules/writing.md`（全エージェント共通のルール。**必ず従う**。文章の書き方は `writing.md`）
+2. `docs/rules/communication.md`、`docs/rules/writing.md`、`docs/rules/wording.md`（全エージェント共通のルール。**必ず従う**。文章の書き方は `writing.md`、言い換え表は `wording.md`）
 3. `docs/issues/README.md`（受け渡しフォルダの運用。**「README.md の書き方」の「解決のまとめ」のひな型とルールに従って書く**）
 4. `docs/staged-development.md`（段階の流れ。各受け渡しファイルが何の記録かを知るため）
 5. `README.md`（ルート。処理の流れ、`src/`・`scripts/` の説明の一次情報源。issueに関係する節だけでよい）

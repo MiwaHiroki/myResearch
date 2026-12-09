@@ -20,6 +20,7 @@
 | evaluator（モードB） | `.claude/agents/evaluator.md` | 評価 | `eval-report-<n>.md` | `experiments/`（指示されたデータ）、`results/<実験名>/` の実行フォルダ、`temp/` |
 | summarizer | `.claude/agents/summarizer.md` | 仕上げ | `README.md` の「解決のまとめ」の節 | なし |
 | illustrator | `.claude/agents/illustrator.md` | 計画の承認の後・評価の合否の確認の後（進捗報告の素材を作るissueだけ） | `progress-material.md` の頼まれた素材の項目 | `scripts/progress/` の新しいスクリプト、`results/figures/progress/<テーマ>/` の図 |
+| proofreader | `.claude/agents/proofreader.md` | ほかのエージェントが文書を書き終えた後（5.1） | main が指定した受け渡しファイルの日本語の推敲 | なし |
 
 各エージェントが使うモデルと推論の深さは、定義の frontmatter の `model` と `effort` で決めている。判断や設計をする担当（planner、evaluator、implementer）は `opus`、決まった手順で作業する担当（illustrator、summarizer、`matlab-refactor`）は `sonnet` にしている。
 
@@ -71,6 +72,7 @@
 **呼んだ後**
 - 最後の報告が返ってこなければ、報告を返すよう依頼する（`SendMessage`）。同じセッションでなければ再開できないので、そのときは受け渡しファイルを読んで代わりにまとめる。
 - `git status`・`git diff` で、書いてよい範囲の外のファイルが変わっていないかを確かめる。
+- エージェントが受け渡しファイル（`plan.md`・`criteria.md`・`impl-report-<n>.md`・`eval-report-<n>.md`・`progress-material.md`・README の「解決のまとめ」など）を書いたら、推敲のエージェント `proofreader` にそのファイルの日本語を直させる（[`rules/writing.md`](rules/writing.md) の「推敲」）。渡すものはファイルのパスと推敲する範囲である。直した後に `git diff` で、数値・コード・構成が変わっていないことを確かめる。
 - ユーザーに伝える前に、エージェントの成果物と作業履歴を「確認待ち」のままコミットする。作業履歴にはエージェントの作業の項目を足し、見出しの状態を「ユーザー確認待ち」にする。新しいファイルができたら、ファイル一覧にも足す。確認を待つ間に、追跡されているファイルの変更が夜を越すと、進捗ログの自動更新が見送りになるためである（8章、#35）。
 - 報告と受け渡しファイルの「結論」を読み、ユーザーに要点・未決事項・確認してほしいファイルを伝える。
 - ユーザーの決定を受け渡しファイルに反映する（状態を「承認済み」にする、決定事項を書く）。作業履歴に、ユーザーの決定（**決定**）の項目を足し、見出しの状態を更新する。
