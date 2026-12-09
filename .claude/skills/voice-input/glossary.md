@@ -33,3 +33,8 @@
 | cycleResult | サイクルリザルト | |
 | worktree | ワークツリー | |
 | issue | イシュー | 一周 |
+| MATLAB | マトラボ | |
+| Typst | タイプスト | |
+| figure | フィギュア | |
+| master | マスター | |
+| remote | リモート | |
