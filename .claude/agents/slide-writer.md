@@ -16,7 +16,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 ## 最初に読むもの
 
-1. `docs/rules/writing.md`、`docs/rules/communication.md`（全エージェント共通のルール。**必ず従う**）
+1. `docs/rules/writing.md`、`docs/rules/wording.md`、`docs/rules/communication.md`（全エージェント共通のルール。**必ず従う**。`wording.md` は言い換え表）
 2. `docs/rules/slides.md`（スライドの中身の決まり。**すべて読み、必ず従う**。前に読んでいても、決まりが足されていることがあるので読み直す）
 3. `docs/progress-slides.md`（フォルダの構成、Typst の書き方、テンプレートの関数）
 4. `docs/progress-common.md`（毎回共通の条件と語。スライドに書かない）
