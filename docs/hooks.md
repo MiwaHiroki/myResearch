@@ -17,7 +17,7 @@
 | 記号 | 守らせるルール（出典） | 時点 | スクリプト | 動き |
 |---|---|---|---|---|
 | A | `data/`・`experiments/` の既存のファイルを変えない（[`rules/data.md`](rules/data.md)） | ツールの前 | `guard.ps1` | Edit・Write による既存のファイルの変更と、この 2 つのフォルダに向けた削除・移動・改名のコマンド（`rm`、`mv`、`Remove-Item` など）を止める。新しいファイルを作るのは止めない |
-| B | 取り返しのつかない git・gh の操作をしない（[`git-rules.md`](git-rules.md)、`CLAUDE.md`） | ツールの前 | `guard.ps1` | `gh pr merge`・force-push・`git rebase`・`git pull --rebase` を止める。`git push` と `git reset --hard` はユーザーに確認させる |
+| B | 取り返しのつかない git・gh の操作をしない（[`git-rules.md`](git-rules.md)、`CLAUDE.md`） | ツールの前 | `guard.ps1` | `gh pr merge`・force-push・`git rebase`・`git pull --rebase` を止める。`git reset --hard` はユーザーに確認させる。`git push` は、ユーザーが最後に送ったメッセージに「push」か「プッシュ」があれば、確認せずに通して知らせる。無いとき、「push しない」のように打ち消しているとき、サブエージェントの中、会話の記録が読めないときは、ユーザーに確認させる。毎回確認すると手間なので、指示があるかどうかで分けている。最後のメッセージは、会話の記録（`transcript_path`）の、`origin.kind` が `human` の行から読む。ほかのセッションからの知らせ（`peer`）は数えない |
 | D | 作業ブランチから進捗ログ `docs/progress/` を変えない（`CLAUDE.md`） | ツールの前 | `guard.ps1` | master 以外のブランチでの Edit・Write を止める |
 | E | コミットの前にブランチ名を確かめる（`CLAUDE.md`「Git ブランチの安全確認」） | ツールの前 | `guard.ps1` | `git commit` のとき、いまのブランチ名を知らせる |
 | F | Claude のコミットの本文に「なぜ」を 1 行以上書く（[`git-rules.md`](git-rules.md) ルール2） | コミットの時 | `.githooks/commit-msg` | `Co-Authored-By: Claude` を含むコミットで、件名とトレーラー（`Co-Authored-By:`・`Agent:`・`Signed-off-by:`）のほかに行が無ければ、コミットを止める。ユーザーのコミットは確かめない |

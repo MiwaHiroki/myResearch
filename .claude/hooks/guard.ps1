@@ -25,6 +25,45 @@ function Write-Result {
     $stdout.Flush()
 }
 
+# B: ユーザーが最後に送ったメッセージの本文を、会話の記録（transcript、JSONL）から返す。
+# ユーザーの入力の行は "origin":{"kind":"human"} を持つ。ほかのセッションからの知らせ（kind が peer）や、
+# ツールの結果・システムの知らせは数えない。記録は大きくなるので、末尾から少しずつ読む。
+# 見つからない・読めないときは $null を返す。
+function Get-LastHumanText {
+    param([string]$Path)
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    $fs = [IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')
+    try {
+        $size = $fs.Length
+        $chunk = [long]524288
+        while ($true) {
+            $start = [Math]::Max([long]0, $size - $chunk)
+            $fs.Seek($start, 'Begin') | Out-Null
+            $buf = New-Object byte[] ($size - $start)
+            $read = 0
+            while ($read -lt $buf.Length) {
+                $n = $fs.Read($buf, $read, $buf.Length - $read)
+                if ($n -le 0) { break }
+                $read += $n
+            }
+            $lines = $utf8.GetString($buf, 0, $read) -split "`n"
+            # 途中から読んだときは、先頭の行が欠けているので使わない。
+            $first = if ($start -gt 0) { 1 } else { 0 }
+            for ($i = $lines.Count - 1; $i -ge $first; $i--) {
+                $line = $lines[$i]
+                if ($line -notmatch '"origin":\{"kind":"human"') { continue }
+                $entry = $line | ConvertFrom-Json
+                if ($entry.type -ne 'user') { continue }
+                $content = $entry.message.content
+                if ($content -is [string]) { return $content }
+                return (@($content | Where-Object { $_.type -eq 'text' } | ForEach-Object { $_.text }) -join "`n")
+            }
+            if ($start -eq 0) { return $null }
+            $chunk *= 4
+        }
+    } finally { $fs.Dispose() }
+}
+
 try {
     . (Join-Path $PSScriptRoot '..\skills\coordinate-sessions\scripts\coordLib.ps1')
     $evt = (New-Object IO.StreamReader([Console]::OpenStandardInput(), $utf8)).ReadToEnd() | ConvertFrom-Json
@@ -98,7 +137,19 @@ try {
             $denies.Add('[hook B] force-push はしません（docs/git-rules.md）。')
         }
         elseif ($cmd -match ($git + 'push\b')) {
-            $asks.Add('[hook B] git push はユーザーに尋ねてから行う決まりです（CLAUDE.md）。push してよいですか？')
+            # ユーザーが最後に送ったメッセージで push を頼んでいれば、確かめずに通す。
+            # 頼んでいない・打ち消している（「push しない」など）・サブエージェントの中・記録が読めないときは、ユーザーに確かめさせる。
+            $lastHuman = $null
+            if (-not $isSubagent) {
+                try { $lastHuman = Get-LastHumanText ([string]$evt.transcript_path) } catch { $lastHuman = $null }
+            }
+            $pushWord = '(?i)(push|プッシュ)'
+            $pushNegated = '(?i)(push|プッシュ)[^。\n]{0,8}(しない|しなく|せず|不要|待|やめ|禁止|ダメ|だめ)'
+            if ($lastHuman -and $lastHuman -match $pushWord -and $lastHuman -notmatch $pushNegated) {
+                $notes.Add('[hook B] ユーザーが最後のメッセージで push を指示しているので、確認を省きました。push した範囲を報告してください。')
+            } else {
+                $asks.Add('[hook B] ユーザーが最後のメッセージで push を指示していません。git push はユーザーの指示があるときだけ行う決まりです（CLAUDE.md）。push してよいですか？')
+            }
         }
         if ($cmd -match ($git + 'rebase\b') -and $cmd -notmatch ($git + 'rebase\s+--(abort|quit)\b')) {
             $denies.Add('[hook B] rebase はしません。コミットのハッシュが変わり、進捗ログの記録と食い違うためです（docs/git-rules.md の「ブランチ運用」）。master を取り込むときは git merge を使います。')
