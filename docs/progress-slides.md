@@ -16,6 +16,7 @@ slides/
   progress/<YYYY-MMDD>/    報告ごとのフォルダ（名前は報告日）
     <YYYYMMDD>.typ         スライドの本体
     <YYYYMMDD>.pdf         できあがったスライド
+    outline.md             スライドの全体像（Claude が書き、ユーザーが直す。アップロードしない）
     figures/               スライドに載せる図のコピー
     copied/                過去のスライドの画像（ユーザーが置く）
     extras/                スライドに載せないが、報告で見せるもの（音声、.fig）
@@ -37,14 +38,14 @@ Claude の側は、メインセッション（main）とエージェントで分
 1. issue の作業中に、進捗報告の素材をためる。main が図の候補を出し、ユーザーが選び、`illustrator` が図を作って、受け渡しフォルダの `progress-material.md` に書く（skill `progress-material`）。
 2. ユーザーが、スライドを作るよう Claude に頼む。
 3. main が、報告日を `docs/progress/.state.json` の次回の報告日から決め、報告のフォルダを作る。報告日が未定なら、日付を `MMDD` のままにして作る。
-4. `slide-writer` が材料を読み、報告の論点の案と、スライドの流れの案（タイトルと1行の要旨）を作る。材料は、進捗ログ（`docs/progress/`）、進捗報告用の図（`results/figures/progress/`）、issue の受け渡しフォルダ（`plan.md`、`eval-report-<n>.md`、`follow-ups.md`、`progress-material.md` など）である。
-5. ユーザーが、main から論点と流れの案を見せてもらい、直して了承する。コピーする過去のスライドも、ここで決める。
+4. `slide-writer` が材料を読み、スライドの全体像を、報告のフォルダの `outline.md` に書く。全体像は、論点と、スライドごとのタイトル・主張・載せる図・本文の骨子・非表示のスライドを並べた Markdown である。材料は、進捗ログ（`docs/progress/`）、進捗報告用の図（`results/figures/progress/`）、issue の受け渡しフォルダ（`plan.md`、`eval-report-<n>.md`、`follow-ups.md`、`progress-material.md` など）である。
+5. ユーザーが、`outline.md` を直接直し、了承する。スライドの構成には、この段階で手を入れる。コピーする過去のスライドも、ここで決める。
    - (a) Google Slides で作った回は、そのスライドの画像（PNG）か1ページの PDF を、`copied/<MMDD>_p<ページ番号>.png` の名前で置く。
    - (b) Typst で作った回は、どの回の何ページかを Claude に伝える。
-6. `slide-writer` が、了承された流れで下書きを作る。2枚目に前回の ToDo を、最後に空の ToDo のスライドを置く。PDF を作り、すべてのページと数値を確かめる。足りない図は、案として返す。
+6. `slide-writer` が、了承された `outline.md` から下書きを作る。2枚目に前回の ToDo を、最後に空の ToDo のスライドを置く。PDF を作り、すべてのページと数値を確かめる。足りない図は、案として返す。
 7. 足りない図は、ユーザーが作るかを決める。issue の素材にする図は `illustrator` が、それ以外の図は main が作る。
 8. ユーザーが、PDF を見て直しを伝える。プレビューを見ながら、自分で図と文言を直してもよい。main は指摘を報告のフォルダの `notes.md` に書きため、ほかの回にも効く決まりはルールに足す。直しは `slide-writer` が行う。
-9. ユーザーが、報告のフォルダのうち `.typ` と `notes.md` 以外のファイルを、Drive にアップロードする。
+9. ユーザーが、報告のフォルダのうち `.typ`・`outline.md`・`notes.md` 以外のファイルを、Drive にアップロードする。
 10. 打ち合わせが終わったら、ユーザーが最後のスライドに、次回までの ToDo を書く（Claude に書いてもらってもよい）。そのあと PDF を作り直し、コミットする。Drive の PDF も新しくしたいときは、作り直した PDF を上げ直す。
 
 ### 最後のスライド（ToDo）の受け渡し
@@ -105,6 +106,7 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 | 数式 | `$y_c = (sum_i y_i D_i) / (sum_i D_i)$` |
 | 範囲の記号「~」（半角） | `\~`（`~` だけだと空白になる） |
 | 表 | `#tbl(columns: 3, align: (left, right, right), header: ([案], [外れ値], [振幅]), [直す前], [26], [32])` |
+| 非表示のスライド（背景が灰色。発表では飛ばす） | `#slide(title: [...], title-note: [（p18の詳細）], hidden: true)[...]` |
 | 記号 `*` `#` `_` `$` `\` そのもの | 前に `\` を付ける（`\*`） |
 
 - 1つの段落は、途中で改行せずに1行で書く。ソースの改行は、日本語の文字の間でも空白になるためである。
@@ -279,7 +281,8 @@ Typst で作った回のスライドは、その回の `.typ` から `#slide(...
 - `fig(img, width:, height:, crop:, marks:, caption:)`：`fig-at` と同じく、図とファイル名を描く。ただし、決まった範囲ではなく、本文の流れの中に置く。大きさは `width` か `height` で決める。どちらも省くと、本文の幅になる。
 - `cell-left`・`cell-right`・`cell-full`・`cell-side`：図を置く範囲を、(x, y, 幅, 高さ) の組で返す。範囲の上端の既定値（150pt）、下端の既定値（`fig-bottom` の 398pt）、`cell-side` の左端の既定値（380pt）は、これらの関数の引数の既定値で変えられる。
 - `title-slide(date:, author:)`：表紙を作る。「進捗報告」と、日付・氏名を、決まった位置の箱の中に、中央揃えで書く。
-- `slide(title:, title-note:, title-pre-note:, copied-from:, body)`：タイトルと本文のスライドを作る。
+- `slide(title:, title-note:, title-pre-note:, copied-from:, hidden:, body)`：タイトルと本文のスライドを作る。
+  - `hidden: true` なら、背景を灰色（`hidden-fill`）で塗る。非表示のスライド（発表では飛ばし、聞かれたら見せる数値や表のスライド）の印である。Typst には非表示の設定が無いので、色で示す。`blank-slide` にも同じ引数がある。
   - 新しいページを始め、タイトルを決まった位置に太字で書き、その下に線を引く。タイトルの文字には、`title-stroke`（0.6pt）の縁取りを足して太く見せる。
   - `title-note` は、タイトルの後ろに細い字で続ける。`title-pre-note` は、タイトルの前に同じ細い字で書く（参考のスライドの「（参考）」）。
   - `copied-from` があれば、右上に「MM/DDのスライド」と書く。
