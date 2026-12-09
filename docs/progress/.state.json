@@ -1,7 +1,7 @@
 {
-  "current_file": "2026-1117_1208.md",
-  "period_start": "2026-11-17",
-  "next_report_date": "2026-12-08",
+  "current_file": "2026-1208_MMDD.md",
+  "period_start": "2026-12-08",
+  "next_report_date": null,
   "seen_tips": [
     "e59afaabec194bfabeb203385f476f1995ad96e3",
     "f8e1271f2c5af7ae0ca091731036f65cc1591a6b",
@@ -11,12 +11,14 @@
     "96539b092a16b30c07b3fc9d1b47d5b423ee4851",
     "43739b0358253602c941ea3c1be39890d1316d39",
     "2c80dab113713b0c39933fd581253426369ba576",
-    "81c5f859cef8d7946073f909e114d98edf0b50d4",
+    "362c6ea88994603f3c1b69e6a9b9d1667e3aa15b",
+    "8d9ae3691de3feecb903041b44ea1d94679913a5",
     "312850d457ce54a3e9380864ff6644f874eb7f14",
     "2e859abc96277dc66886449d0d5871dbcd41aec1",
-    "8b78c8d63a22fd9c190f8668652338ec75f2ae74",
-    "870155a06b3c3be052908817a5808a87b38716b5",
+    "aa411e4582ba61ceba50616bb41509ce1611b748",
+    "4fd9c8d286a0f205c07aac28f4b05d8da60a76fa",
+    "7e618ea8aff2c7af95f39c093e0cc49ad2274352",
     "9a4c3db5301db9395c1e6adc02627f5f87d41ac9"
   ],
-  "next_report_date_last_asked": "2026-11-09"
+  "next_report_date_last_asked": "2026-12-08"
 }

@@ -33,6 +33,8 @@
 # 共有の設定（worktree の分岐元、ロックを確かめるフック）は worktree にも入るように追跡する。
 # 個人の許可設定 settings.local.json は追跡しない（post-checkout が worktree へコピーする）。
 !/.claude/settings.json
+# settings.json から呼ぶフックのスクリプト（docs/hooks.md）も、worktree に入るように追跡する。
+!/.claude/hooks/
 
 # editor
 # VS Code の設定は個人の好み（表示など）なので追跡しない

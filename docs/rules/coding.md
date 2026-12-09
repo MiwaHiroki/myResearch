@@ -61,7 +61,7 @@ Claude（メインセッション・サブエージェントとも）がMATLAB�
 
 ## 確認
 
-- 書いた・変えた `.m` ファイルは、`checkcode`（`mcp__matlab__check_matlab_code`）で警告が出ないことを確かめる。
+- 書いた・変えた `.m` ファイルは、`checkcode`（`mcp__matlab__check_matlab_code`）で警告が出ないことを確かめる。`.m` を編集するたびに、フックがこれを知らせる（[`../hooks.md`](../hooks.md) の J）。
 - `cd test; results = runAllTests;` がすべて通ることを確かめる。
 - PRでは、CI（MATLAB tests）が通っていることを確かめる。
 
@@ -76,4 +76,4 @@ Claude（メインセッション・サブエージェントとも）がMATLAB�
 
 ## 触らないもの
 
-- `archive/` 配下（`src/archive/`、`scripts/archive/`、`test/archive/`）は、明示的に頼まれない限り触らない。
+- `archive/` 配下（`src/archive/`、`scripts/archive/`、`test/archive/`）は、明示的に頼まれない限り触らない。編集しようとすると、フックがユーザーに確認を求める（[`../hooks.md`](../hooks.md) の H）。

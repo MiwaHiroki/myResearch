@@ -1,0 +1,29 @@
+#!/bin/sh
+# Claude のコミットに「なぜ」の本文があるかを確かめるフック（core.hooksPath=.githooks で有効化）
+#
+# 記号 F。目的は docs/hooks.md にある。docs/git-rules.md の「ルール2：コミット本文に「なぜ」を必ず1行以上書く」を守らせる。
+# 対象は、メッセージに "Co-Authored-By: Claude" を含むコミット（Claude が作ったもの）だけ。ユーザーのコミットは確かめない。
+# 件名の後に、トレーラー（Co-Authored-By:・Agent:・Signed-off-by:）以外の行が1行も無ければ、コミットを止める。
+# 確かめられなかったとき（awk が無いなど）は止めない。
+
+msg_file="$1"
+[ -f "$msg_file" ] || exit 0
+command -v awk >/dev/null 2>&1 || exit 0
+
+awk '
+    /^# -+ >8 -+$/ { exit }                       # git commit -v の差分より後は見ない
+    /^#/ { next }                                 # コメント行は除く
+    tolower($0) ~ /^co-authored-by: claude/ { claude = 1 }
+    /^[[:space:]]*$/ { next }
+    !subject { subject = 1; next }
+    /^(Co-Authored-By|Co-authored-by|Agent|Signed-off-by):/ { next }
+    { body++ }
+    END {
+        if (claude && body == 0) exit 1
+        exit 0
+    }
+' "$msg_file" && exit 0
+
+echo "[hook F] コミットの本文がありません。件名の後に、なぜこの変更が必要だったか（背景・目的・きっかけ）を1行以上書いてください（docs/git-rules.md ルール2）。" >&2
+echo "  例：git commit -m \"<件名>\" -m \"<なぜ>\" -m \"Co-Authored-By: ...\"" >&2
+exit 1
