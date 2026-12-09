@@ -38,3 +38,33 @@
 | figure | フィギュア | |
 | master | マスター | |
 | remote | リモート | |
+
+## サブエージェント
+
+| 正しい表記 | 読み・話し方 | 誤変換の例 |
+|---|---|---|
+| `planner` | プランナー | |
+| `evaluator` | エバリュエーター | |
+| `implementer` | インプリメンター | |
+| `summarizer` | サマライザー | |
+| `illustrator` | イラストレーター | |
+| `slide-writer` | スライドライター | |
+| `matlab-refactor` | マトラボリファクター | |
+
+## ルールの文書
+
+| 正しい表記 | 読み・話し方 | 誤変換の例 |
+|---|---|---|
+| `docs/rules/coding.md` | コーディング（のルール） | |
+| `docs/rules/data.md` | データ（のルール） | |
+| `docs/rules/communication.md` | コミュニケーション（のルール） | |
+| `docs/rules/evaluation.md` | エバリュエーション、評価（のルール） | |
+| `docs/rules/figures.md` | フィギュアズ、図（のルール） | |
+| `docs/rules/slides.md` | スライズ、スライド（のルール） | |
+| `docs/rules/writing.md` | ライティング、文章（のルール） | |
+| `docs/git-rules.md` | ギットルールズ、git のルール | |
+| `docs/parallel-sessions.md` | パラレルセッションズ、並行セッション | |
+| `docs/issue-guide.md` | イシューガイド | |
+| `docs/staged-development.md` | ステージドディベロップメント、段階的な開発 | |
+| `docs/hooks.md` | フックス | |
+| `docs/progress-slides.md` | プログレススライズ、進捗スライド | |
