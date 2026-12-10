@@ -61,12 +61,15 @@ description: 複数の Claude Code セッションを git worktree で並行し�
 - (b) **アーカイブせず、引き続き作業することを提案する**：決まった日まで、何度も直しながら続ける作業。master にマージした後も残す。
   - 例：進捗報告のスライドの作成。次の進捗報告の日まで、直しを続けることが多い。
 
+ユーザーが「セッションをアーカイブする」と言ったときは、原則として、セッションをアーカイブし、そのセッションが作業していた worktree も消すという意味に取る（2026-12-10、ユーザーの指示）。セッションだけをアーカイブして worktree を残すと、使わない worktree がたまるからである。worktree を残してほしいとユーザーが言ったときだけ、残す。ただし、worktree に未コミットの変更があるときや、ブランチが master にマージされていないときは、消さずにユーザーに尋ねる（下の手順の (2)・(4)）。
+
 ユーザーがアーカイブすると決めたときは、司令塔が次の順で片付ける。
 
-1. `coord status` と `git worktree list` で、片付ける worktree と、台帳に載っていない worktree を挙げる。台帳に載っていない worktree は、消してよいかをユーザーに尋ねる。
+1. `coord status` と `git worktree list` で、片付ける worktree と、台帳に載っていない worktree を挙げる。`.claude/worktrees/` の下に、`git worktree list` に載っていないフォルダが残っていれば、それも挙げる。台帳に載っていない worktree は、消してよいかをユーザーに尋ねる。
 2. 片付けるものについて、次を行う。
    - (1) `mcp__ccd_session_mgmt__archive_session` で子セッションをアーカイブする。
-   - (2) worktree が残っていれば、`git worktree remove <パス>` で消す。`data/`・`experiments/` はリンクが消えるだけで、中身は残る。
+   - (2) worktree が残っていれば、`git -C <パス> status --short` で未コミットの変更が無いことを確かめてから、`git worktree remove <パス>` で消す。変更があれば消さず、ユーザーに尋ねる。
+     - 消した後も、`.claude/worktrees/<フォルダ>` が `data`・`experiments` のリンク（ジャンクション）だけを残して残ることがある。そのときは、リンクを `cmd /c rmdir <パス>\data` と `cmd /c rmdir <パス>\experiments` で1つずつ消し（`/s` は付けない）、空になったフォルダを消す。`Remove-Item -Recurse` や `rm -rf` は使わない。リンクの先にある、メインの `data/`・`experiments/` の中身まで消すおそれがあるからである（2026-12-10、ユーザーの指示）。`data/`・`experiments/` はリンクが消えるだけで、中身は残る。
    - (3) `coord release -Branch <ブランチ>` で台帳から消す。
    - (4) ブランチが master にマージ済みなら、`git branch -d <ブランチ>` でローカルのブランチも消す。origin にもあれば `git push origin --delete <ブランチ>` で消す。アーカイブすると決めたことが、ブランチを消してよいという指示を兼ねる（2026-11-26、ユーザーの指示）。同じような作業をまたするときは、新しい worktree とブランチを作るためである。マージしていないブランチは消さず、ユーザーに尋ねる（`-d` はマージしていないブランチを消さない。`-D` は使わない）。
 3. アーカイブして worktree とブランチを消したことを、ユーザーに報告する。
