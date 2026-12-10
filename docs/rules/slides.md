@@ -7,6 +7,7 @@ Claude（メインセッション・サブエージェントとも）が、進�
 - 作業の流れ、フォルダの構成、分担と、ユーザー向けの Typst の書き方は、[`../progress-slides.md`](../progress-slides.md) にある。
 - main の手順（ユーザーとのやり取り、エージェントの呼び方）は、skill `make-progress-slides`（[`.claude/skills/make-progress-slides/SKILL.md`](../../.claude/skills/make-progress-slides/SKILL.md)）にある。
 - `.typ` の書き方、図の置き方、強調の図形の描き方、確かめる手順は、エージェントの定義 [`.claude/agents/slide-writer.md`](../../.claude/agents/slide-writer.md) にある。
+- 結果を図で説明するときの図の選び方と順（図のつながり、数値と図の役割、手法の比べ方）は、[`explanation.md`](explanation.md) にある。
 
 見た目（大きさ・色・間隔）は、テンプレート [`slides/template/progress.typ`](../../slides/template/progress.typ) がすべて決める。テンプレートの値は、ユーザーが Google Slides で使っていた自作テンプレートを実測して合わせたものである。そのため、`.typ` の中で文字の大きさや行の間隔を直接変えない。変えたいときは、ユーザーに確かめてからテンプレートを直す。
 
@@ -138,6 +139,7 @@ Claude（メインセッション・サブエージェントとも）が、進�
   1. 採用した手法のねらい
   2. 結果の内訳
   3. 内訳ごとの例
+- 結果は数値だけで示さず、図を付けて説明する。図は、[`explanation.md`](explanation.md) の「図のつながり」の順にたどる（例：波形の外れ値 → 選んだ溝底点の図 → 溝底点の図 → 画像）。
 - 考察は、限界 → 課題の順に書く。
 - 結果と考察は、受け渡しフォルダの評価の記録（`eval-report-<n>.md`）と続きの案（`follow-ups.md`）を読んでから書く。
 - **手法の課題は、必ず書く。** 課題が5個以上あるときは、「変更前から残る課題」と「変更で生じた課題」の見出しで分ける。課題をまとめるスライドでは、詳しくは前のスライドで述べているので、本文を簡潔にし、数値を書かない。

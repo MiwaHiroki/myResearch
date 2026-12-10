@@ -35,6 +35,7 @@ An installed MATLAB is available through the `mcp__matlab__*` tools (static anal
   - [`docs/rules/data.md`](docs/rules/data.md): 生データ（`data/`・`experiments/` 配下のすべてのファイル）の扱い、MATLABの実行
   - [`docs/rules/communication.md`](docs/rules/communication.md): ユーザーへの質問の仕方、受け渡しファイル、報告の書き方
   - [`docs/rules/evaluation.md`](docs/rules/evaluation.md): 手法の評価の方法（溝形状の比べ方、正解の考え方、合格基準、受け入れテスト・評価スクリプトの置き場所）
+  - [`docs/rules/explanation.md`](docs/rules/explanation.md): 結果の説明の仕方（結果は図を付けて説明する、図のつながりの順、数値と図の役割、手法の比べ方、図の載せ方と「図の一覧」、計画・評価基準・報告での図の使い方）
   - [`docs/rules/figures.md`](docs/rules/figures.md): 図の置き場所・ファイル名・タイトル・凡例・軸ラベル、スライド用・原稿用の図の大きさと保存（ファイル名とタイトルの語は語彙表から選ぶ）
   - [`docs/rules/slides.md`](docs/rules/slides.md): 進捗報告のスライド（Typst）の中身の決まり（論点、スライドの種類、説明の順と流れ、文言と数値、表と図の選び方、強調の図形、確かめること）。`.typ` の書き方は `.claude/agents/slide-writer.md`
   - [`docs/rules/writing.md`](docs/rules/writing.md): 文章の書き方（文、番号の付け方、箇条書きのまとめ方）。文書・報告のすべてに効くので、毎回読み込む。ユーザーから文章の書き方を指摘されたら、このファイルに書き足す。読み込み： @docs/rules/writing.md

@@ -11,7 +11,7 @@ main は、ユーザーとのやり取り、ルールの更新、図を作るか
 
 ## 1. ルールを読む
 
-`docs/rules/slides.md` と `docs/progress-slides.md` を読む。前に読んでいても、決まりが足されていることがあるので読み直す。main は、このルールで、`slide-writer` が書く全体像（`outline.md`）とスライドを判断する。
+`docs/rules/slides.md` と `docs/progress-slides.md` を読む。結果を図で説明する順（図のつながり）は `docs/rules/explanation.md` にあるので、それも読む。前に読んでいても、決まりが足されていることがあるので読み直す。main は、このルールで、`slide-writer` が書く全体像（`outline.md`）とスライドを判断する。
 
 ## 2. 報告の日付を決める
 
