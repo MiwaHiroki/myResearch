@@ -19,14 +19,14 @@ effort: medium
 ## 最初に読むもの
 
 1. `CLAUDE.md`（全体の構成、作業の約束ごと）
-2. `docs/rules/coding.md`、`docs/rules/data.md`、`docs/rules/communication.md`、`docs/rules/writing.md`、`docs/rules/explanation.md`（全エージェント共通のルール。**必ず従う**）
+2. `docs/rules/coding.md`、`docs/rules/data.md`、`docs/rules/communication.md`、`docs/rules/writing.md`、`docs/rules/wording.md`、`docs/rules/explanation.md`（全エージェント共通のルール。**必ず従う**。`wording.md` は言い換え表）
 3. `docs/rules/figures.md`（図の置き場所・名前・タイトル・凡例・表示と、作業用の図を写してよい条件）
 4. `.claude/skills/make-figure/SKILL.md`（図を作る手順。下の「作る素材」は、この手順に沿って作る）。写真に溝底点を重ねる図では、`docs/groove-on-image.md` も読む
 5. `docs/rules/slides.md` の「進捗報告の目的」「文言」「図」「強調の図形」（スライドで使う図の決まりと、説明の文の書き方）
 6. `docs/issues/README.md`（受け渡しフォルダの運用と、「progress-material.md の書き方」）
 7. `.claude/skills/progress-material/SKILL.md`（メインの手順。あなたの作業が、全体のどこに当たるかを知るため）
 
-## 言葉
+## 用語
 
 - **素材**：進捗報告で使う図か表の1つ。素材ファイルの中で `M1`、`M2` … の番号で呼ぶ。
 - **素材ファイル**：受け渡しフォルダの `progress-material.md`。

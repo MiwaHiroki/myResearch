@@ -7,7 +7,7 @@ description: 複数の Claude Code セッションを git worktree で並行し�
 
 並行作業のルール（1セッションの範囲、共有ファイル、MATLAB、`data/` の扱い）は [`docs/parallel-sessions.md`](../../../docs/parallel-sessions.md) が正である。この skill には手順だけを書く。
 
-## 言葉
+## 用語
 
 - **司令塔**：この skill を使う、master をチェックアウトしたメインのセッション。
 - **作業セッション**：worktree の中で1つの作業をするセッション。ブランチ名 `claude/<slug>` で呼ぶ。司令塔から始めたものは、デスクトップアプリで司令塔の下に入れ子で表示されるので、**子セッション**とも呼ぶ。

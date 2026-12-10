@@ -39,6 +39,7 @@ An installed MATLAB is available through the `mcp__matlab__*` tools (static anal
   - [`docs/rules/figures.md`](docs/rules/figures.md): 図の置き場所・ファイル名・タイトル・凡例・軸ラベル、スライド用・原稿用の図の大きさと保存（ファイル名とタイトルの語は語彙表から選ぶ）
   - [`docs/rules/slides.md`](docs/rules/slides.md): 進捗報告のスライド（Typst）の中身の決まり（論点、スライドの種類、説明の順と流れ、文言と数値、表と図の選び方、強調の図形、確かめること）。`.typ` の書き方は `.claude/agents/slide-writer.md`
   - [`docs/rules/writing.md`](docs/rules/writing.md): 文章の書き方（文、番号の付け方、箇条書きのまとめ方）。文書・報告のすべてに効くので、毎回読み込む。ユーザーから文章の書き方を指摘されたら、このファイルに書き足す。読み込み： @docs/rules/writing.md
+  - [`docs/rules/wording.md`](docs/rules/wording.md): 言い換え表（不自然だと指摘された語とその直し方）。個々の語の指摘はこの表に足す。サブエージェントが文書を書き終えたら、main は推敲のエージェント `proofreader`（`.claude/agents/proofreader.md`）にその文書の日本語を直させる（`writing.md` の「推敲」）
 - **Open `Research.prj` first.** Scripts assume the MATLAB project is loaded and resolve paths from the project root:
   ```matlab
   proj = currentProject();

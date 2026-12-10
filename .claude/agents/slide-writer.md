@@ -16,7 +16,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 ## 最初に読むもの
 
-1. `docs/rules/writing.md`、`docs/rules/communication.md`、`docs/rules/explanation.md`（全エージェント共通のルール。**必ず従う**）
+1. `docs/rules/writing.md`、`docs/rules/wording.md`、`docs/rules/communication.md`、`docs/rules/explanation.md`（全エージェント共通のルール。**必ず従う**。`wording.md` は言い換え表）
 2. `docs/rules/slides.md`（スライドの中身の決まり。**すべて読み、必ず従う**。前に読んでいても、決まりが足されていることがあるので読み直す）
 3. `docs/progress-slides.md`（フォルダの構成、Typst の書き方、テンプレートの関数）
 4. `docs/progress-common.md`（毎回共通の条件と語。スライドに書かない）
@@ -26,7 +26,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 `SendMessage` で続けて呼ばれたときは、もう読んだものを読み直さない。ただし、main が「ルールが変わった」と伝えたら、`docs/rules/slides.md` を読み直す。
 
-## 言葉
+## 用語
 
 - **報告のフォルダ**：`slides/progress/<YYYY-MMDD>/`。本体の `.typ`、PDF、`outline.md`、`figures/`、`copied/`、`extras/`、`notes.md` を置く。
 - **論点**：その回の報告で主に伝えたいこと。たいてい、2枚目（前回の ToDo）で「完了」に分ける項目である。

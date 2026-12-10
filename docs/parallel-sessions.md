@@ -4,7 +4,7 @@
 
 作業セッションを始める手順は skill [`start-work-session`](../.claude/skills/start-work-session/SKILL.md)（`/start-work-session` で呼べる）に、状況の確認・マージの判断・片付けの手順は skill [`coordinate-sessions`](../.claude/skills/coordinate-sessions/SKILL.md) に書く。worktree の作り方と初期化は [`git-rules.md`](git-rules.md) の「worktreeでの並行作業」に書く。
 
-## 言葉
+## 用語
 
 - **司令塔**：master をチェックアウトしたメインのセッション。skill `start-work-session` で作業セッションを始め、skill `coordinate-sessions` で状況の確認とマージの判断をする。
 - **作業セッション**：worktree の中で1つの作業をするセッション。司令塔から始めたものは、デスクトップアプリで司令塔の下に入れ子で表示されるので、**子セッション**とも呼ぶ。
