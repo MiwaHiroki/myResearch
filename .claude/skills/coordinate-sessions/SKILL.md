@@ -65,10 +65,11 @@ description: 複数の Claude Code セッションを git worktree で並行し�
 
 ユーザーがアーカイブすると決めたときは、司令塔が次の順で片付ける。
 
-1. `coord status` と `git worktree list` で、片付ける worktree と、台帳に載っていない worktree を挙げる。台帳に載っていない worktree は、消してよいかをユーザーに尋ねる。
+1. `coord status` と `git worktree list` で、片付ける worktree と、台帳に載っていない worktree を挙げる。`.claude/worktrees/` の下に、`git worktree list` に載っていないフォルダが残っていれば、それも挙げる。台帳に載っていない worktree は、消してよいかをユーザーに尋ねる。
 2. 片付けるものについて、次を行う。
    - (1) `mcp__ccd_session_mgmt__archive_session` で子セッションをアーカイブする。
-   - (2) worktree が残っていれば、`git -C <パス> status --short` で未コミットの変更が無いことを確かめてから、`git worktree remove <パス>` で消す。変更があれば消さず、ユーザーに尋ねる。`data/`・`experiments/` はリンクが消えるだけで、中身は残る。
+   - (2) worktree が残っていれば、`git -C <パス> status --short` で未コミットの変更が無いことを確かめてから、`git worktree remove <パス>` で消す。変更があれば消さず、ユーザーに尋ねる。
+     - 消した後も、`.claude/worktrees/<フォルダ>` が `data`・`experiments` のリンク（ジャンクション）だけを残して残ることがある。そのときは、リンクを `cmd /c rmdir <パス>\data` と `cmd /c rmdir <パス>\experiments` で1つずつ消し（`/s` は付けない）、空になったフォルダを消す。`Remove-Item -Recurse` や `rm -rf` は使わない。リンクの先にある、メインの `data/`・`experiments/` の中身まで消すおそれがあるからである（2026-12-10、ユーザーの指示）。`data/`・`experiments/` はリンクが消えるだけで、中身は残る。
    - (3) `coord release -Branch <ブランチ>` で台帳から消す。
    - (4) ブランチが master にマージ済みなら、`git branch -d <ブランチ>` でローカルのブランチも消す。origin にもあれば `git push origin --delete <ブランチ>` で消す。アーカイブすると決めたことが、ブランチを消してよいという指示を兼ねる（2026-11-26、ユーザーの指示）。同じような作業をまたするときは、新しい worktree とブランチを作るためである。マージしていないブランチは消さず、ユーザーに尋ねる（`-d` はマージしていないブランチを消さない。`-D` は使わない）。
 3. アーカイブして worktree とブランチを消したことを、ユーザーに報告する。
