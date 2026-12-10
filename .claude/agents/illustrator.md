@@ -26,7 +26,7 @@ effort: medium
 6. `docs/issues/README.md`（受け渡しフォルダの運用と、「progress-material.md の書き方」）
 7. `.claude/skills/progress-material/SKILL.md`（メインの手順。あなたの作業が、全体のどこに当たるかを知るため）
 
-## 言葉
+## 用語
 
 - **素材**：進捗報告で使う図か表の1つ。素材ファイルの中で `M1`、`M2` … の番号で呼ぶ。
 - **素材ファイル**：受け渡しフォルダの `progress-material.md`。

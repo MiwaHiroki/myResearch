@@ -5,7 +5,7 @@ description: 作業を、git worktree の新しい作業セッション（デス
 
 # 作業セッションを始める
 
-並行作業のルールは [`docs/parallel-sessions.md`](../../../docs/parallel-sessions.md) が正である。言葉（司令塔、作業セッション、台帳、共有ファイル、`coord`）は skill [`coordinate-sessions`](../coordinate-sessions/SKILL.md) の「言葉」と同じ意味で使う。始めた後の状況確認・マージの判断・片付けは、`coordinate-sessions` の手順で行う。
+並行作業のルールは [`docs/parallel-sessions.md`](../../../docs/parallel-sessions.md) が正である。用語（司令塔、作業セッション、台帳、共有ファイル、`coord`）は skill [`coordinate-sessions`](../coordinate-sessions/SKILL.md) の「用語」と同じ意味で使う。始めた後の状況確認・マージの判断・片付けは、`coordinate-sessions` の手順で行う。
 
 ## 引数
 

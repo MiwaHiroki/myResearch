@@ -26,7 +26,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 `SendMessage` で続けて呼ばれたときは、もう読んだものを読み直さない。ただし、main が「ルールが変わった」と伝えたら、`docs/rules/slides.md` を読み直す。
 
-## 言葉
+## 用語
 
 - **報告のフォルダ**：`slides/progress/<YYYY-MMDD>/`。本体の `.typ`、PDF、`outline.md`、`figures/`、`copied/`、`extras/`、`notes.md` を置く。
 - **論点**：その回の報告で主に伝えたいこと。たいてい、2枚目（前回の ToDo）で「完了」に分ける項目である。
