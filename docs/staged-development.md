@@ -2,7 +2,7 @@
 
 メインセッションのClaudeが、1つのissueを **計画 → 評価基準 → 実装 → 評価** の段階に分け、専用のサブエージェント（`.claude/agents/`）に任せて進めるときの手順。issue #25（2026-10）の試験運用の振り返り（`docs/issues/closed/25-groove-tracking/retrospective.md`）をもとに作った。
 
-ルールは `docs/rules/`、受け渡しフォルダの運用は [`issues/README.md`](issues/README.md)、gitの操作は [`git-rules.md`](git-rules.md) に従う。この手順書は、それらを段階の流れに沿って並べ、メインがすることを書いたもの。
+ルールは `docs/rules/`（計画・評価基準・報告を図で説明する決まりは [`rules/explanation.md`](rules/explanation.md)）、受け渡しフォルダの運用は [`issues/README.md`](issues/README.md)、gitの操作は [`git-rules.md`](git-rules.md) に従う。この手順書は、それらを段階の流れに沿って並べ、メインがすることを書いたもの。
 
 ## 1. 使う場面
 

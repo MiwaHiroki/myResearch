@@ -14,6 +14,7 @@ description: issue の作業中に、指導教員への進捗報告で使う図�
 | 素材ファイルの書き方 | `docs/issues/README.md` の「progress-material.md の書き方」 |
 | 図の置き場所・名前、進捗報告用の図の体裁、作業用の図を写してよい条件 | `docs/rules/figures.md` |
 | 進捗報告の目的、図の説明の文言、強調の図形 | `docs/rules/slides.md` |
+| 結果を説明する図の選び方と順（図のつながり、手法の比べ方、図の一覧） | `docs/rules/explanation.md` |
 | 段階の流れの中での位置 | `docs/staged-development.md` の 5.7 |
 | illustrator が書いてよい範囲 | `.claude/agents/illustrator.md` |
 

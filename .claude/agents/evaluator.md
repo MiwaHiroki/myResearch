@@ -17,7 +17,11 @@ effort: high
 ## 最初に読むもの
 
 1. `CLAUDE.md`（全体の構成、作業の約束ごと）
+<<<<<<< HEAD
 2. `docs/rules/coding.md`、`docs/rules/data.md`、`docs/rules/communication.md`、`docs/rules/writing.md`、`docs/rules/wording.md`、`docs/rules/evaluation.md`（全エージェント共通のルール。**必ず従う**。評価の方法は `evaluation.md` が基準。`wording.md` は言い換え表）
+=======
+2. `docs/rules/coding.md`、`docs/rules/data.md`、`docs/rules/communication.md`、`docs/rules/writing.md`、`docs/rules/evaluation.md`、`docs/rules/explanation.md`（全エージェント共通のルール。**必ず従う**。評価の方法は `evaluation.md` が基準）
+>>>>>>> origin/master
 3. `docs/issues/README.md`（受け渡しフォルダの運用）
 4. `README.md`（処理の流れ、`src/`・`scripts/` の説明の一次情報源）
 
