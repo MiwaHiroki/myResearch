@@ -18,7 +18,7 @@ description: issue の作業中に、指導教員への進捗報告で使う図�
 | 段階の流れの中での位置 | `docs/staged-development.md` の 5.7 |
 | illustrator が書いてよい範囲 | `.claude/agents/illustrator.md` |
 
-## 言葉
+## 用語
 
 - **素材**：進捗報告で使う図か表の1つ。素材ファイルの中で `M1`、`M2` … の番号で呼ぶ。
 - **素材ファイル**：受け渡しフォルダ `docs/issues/<番号>-<slug>/` の `progress-material.md`。素材を、スライドの説明の順に並べてためる。
