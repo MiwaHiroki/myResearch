@@ -56,6 +56,8 @@
 | 2026-12-11 | illustrator | M3〜M7 を作った。<br>M3：写真5の全体に、従来の画像（red）と31周分（yellow）の枠を重ねた図。<br>M4：写真5・区間3の11周分で、幅の上限 8 px と 4 px を並べた図（2か所）。幅の上限 4 px の結果を評価の結果と照らして完全に一致することを確かめ、幅の上限 8 px はやり直した。補間した点は 37 点から 20 点に減るだけで、幅の上限 4 px のためなのは 90周目の 17 点だった。幅が 5〜8 px の区間は、ひし形で描き分けた（案）。<br>M5：写真4で、87周目から離れた溝の、傾きの補正後の y座標と山の中心の差を、写真を8等分した区間ごとに示した図。experiment-1.md の値（+4.5、+3.3、−2.2、−0.5 px）と一致した。<br>M6：写真4の溝の経路に沿った画素値の平均を、5本の溝で並べた図。<br>M7：写真4・区間3の98・99周目の付近の、写真だけの図と、溝底点を重ねた図 | [`progress-material.md`](./progress-material.md)、`scripts/progress/wideImageCropFrames.m`・`wideImageWidthThreshRange.m`・`wideImageBandOffset.m`・`wideImageViewDifference.m`（新規）、`results/figures/progress/multiGroove/`（図7枚＋fig） |
 | 2026-12-13 | ユーザー | **決定** M3〜M7 を見て、M4・M3・M5 は了承。今回作る図はグリッドを off にする。M8（傾きを補正したすべての溝底点とヒストグラムを並べた図）を足す。M2 の31周分のスペクトログラムは横幅を広げて作り直す。M6 は縦軸を画素値でなく暗度にして作り直す | — |
 | 2026-12-13 | illustrator | M8 を作り、M2（31周分のスペクトログラム、24 × 8 cm）と M6（暗度）を作り直した。画素値の図は消した | [`progress-material.md`](./progress-material.md)、`scripts/progress/wideImageAllPoints.m`・`wideImageAudioWide.m`・`wideImageDarknessProfile.m`（新規）、`results/figures/progress/multiGroove/` |
+| 2026-12-13 | ユーザー | **決定** M8 は72〜102周目とおおよそ同じ範囲に絞る。M6 は暗度の軸を [0, 1] にし、しきい値 $D_\mathrm{th}$ の線を引く。M2 のスペクトログラムは了承 | — |
+| 2026-12-13 | illustrator | M8 と M6 を、上の決定で作り直した（図の名前は変えていない） | [`progress-material.md`](./progress-material.md)、`scripts/progress/wideImageAllPoints.m`・`wideImageDarknessProfile.m` |
 
 ### まとめ — 未着手
 ### 仕上げ（closed/ へ移動・PR） — 未着手

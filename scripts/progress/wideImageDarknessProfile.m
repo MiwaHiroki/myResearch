@@ -5,6 +5,7 @@
 % wideImageGrooves.mat に保存した yAbs）に沿って平均した暗度を、溝底からの距離ごとに、87周目と
 % 外側・内側の溝で並べる。上側と下側の差も暗度で出す（溝底から 3〜8 px の平均の差。上側 − 下側）。
 % 暗度の差は −(画素値の差)/255 なので、評価の grooveMetrics.csv の upperMinusLower（画素値の差）と照らして確かめる。
+% 暗度の軸は [0 1] にし、しきい値 D_th の線を描く（2026-12-13）。
 % 前の図（画素値を縦軸にした brightnessProfile_...）は、ユーザーが使わないので消した。
 % 写真は評価スクリプトと同じ処理で読み直す。グリッドは表示しない。ginput は使わない。
 % 実行フォルダ・data/ は読むだけで、何も保存しない。
@@ -31,8 +32,9 @@ D_THRESH = 0.6;
 WIDTH_THRESH = 4;
 FIG_SIZE = [12 8];                     % [cm]（素材 M2・M5 と同じ）
 LINE_WIDTH = 1;
-Y_LIM = [0 1.25];                      % 暗度の軸。1 より上は凡例の場所
-LEGEND_LOCATION = "northeast";
+Y_LIM = [0 1];                         % 暗度は 0〜1 の値を取るので、軸は必ず [0 1]（2026-12-13、ユーザーの決定）
+LINE_WIDTH_AUX = 0.5;                  % しきい値の線の太さ [pt]（scripts/slides/202609asj/darknessProfile.m と同じ黒の細い実線）
+LEGEND_LOCATION = "south";             % 曲線は 0.45 以上なので、下の空いた所に置く（右上は曲線にかかる）
 COLORS = struct("g47", [0 0.25 0.65], "g67", [0.4 0.6 0.95], "g87", [0 0.65 0], ...
     "g107", [0.9 0.5 0.7], "g127", [0.6 0 0.4]);   % 素材 M5 と同じ規則（87周目は緑、外側は青系、内側は赤紫系、遠いほど濃い）
 OVERWRITE = true;
@@ -98,6 +100,7 @@ hLines = gobjects(1, numel(GROOVES));
 for iG = 1:numel(GROOVES)
     hLines(iG) = plot(ax, dy, profile(iG,:), "-", Color=COLORS.("g" + GROOVES(iG)), LineWidth=LINE_WIDTH);
 end
+hThresh = yline(ax, D_THRESH, "-", LineWidth=LINE_WIDTH_AUX, Color="k");
 hold(ax, "off");
 grid(ax, "off");
 ax.Toolbar.Visible = "off";
@@ -109,7 +112,7 @@ names = "groove " + GROOVES + " (" + abs(GROOVES - FIRST_GROOVE_NO) + " outer)";
 isInner = GROOVES > FIRST_GROOVE_NO;
 names(isInner) = "groove " + GROOVES(isInner) + " (" + (GROOVES(isInner) - FIRST_GROOVE_NO) + " inner)";
 names(GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
-legend(ax, hLines, names, Location=LEGEND_LOCATION, NumColumns=2);
+legend(ax, [hLines hThresh], [names, "$D_\mathrm{th}$"], Location=LEGEND_LOCATION, NumColumns=2);
 name = "grooveDarknessProfile_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
 title(tl, ["Groove darkness profile (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], ...

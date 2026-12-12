@@ -30,10 +30,12 @@ BAND_HEIGHT = 468;
 L_MASK = 20;
 D_THRESH = 0.6;
 WIDTH_THRESH = 4;
-Y_PAD = 20;                            % 縦軸の範囲を、山の中心の最小・最大から広げる幅 [px]
+GROOVE_RANGE = [72 102];               % 図に描く溝の番号の範囲（31周分とおおよそ同じ。2026-12-13 に、溝が多すぎるので絞った）
+FIRST_GROOVE_NO = 87;                  % 87周目の溝の番号
+Y_PAD = 20;                            % 縦軸の範囲を、範囲の端の山の中心から広げる幅 [px]
 
 % 図
-FIG_SIZE = [16 13];                    % [cm]
+FIG_SIZE = [16 10];                    % [cm]
 MARKER_SIZE = 2;                       % 点の大きさ（plot の MarkerSize [pt]。約70万点なので小さくする）
 LINE_WIDTH_AUX = 0.5;                  % 補助の線（山の高さのしきい値）の太さ [pt]
 LEGEND_LOCATION = "northeast";
@@ -80,7 +82,11 @@ fprintf("最も近い山の中心から ±%d px の外にある点：全体 %d �
 
 [counts, edges] = histcounts(yCor, BinWidth=BIN_WIDTH);
 binCenters = edges(1:end-1) + diff(edges)/2;
-yLim = [min(centers) - Y_PAD, max(centers) + Y_PAD];
+inRange = p.grooveNo >= GROOVE_RANGE(1) & p.grooveNo <= GROOVE_RANGE(2);
+yLim = [min(p.centers(inRange)) - Y_PAD, max(p.centers(inRange)) + Y_PAD];
+inY = yCor >= yLim(1) & yCor <= yLim(2);
+fprintf("縦軸の範囲 %.0f〜%.0f px（溝 %d〜%d の山の中心から %d px 広げた）。この範囲の点 %d 点のうち、帯の外の点 %d 点（%.1f%%）、写真の左 1/8 では %.1f%%、残りでは %.1f%%\n", ...
+    yLim, GROOVE_RANGE, Y_PAD, nnz(inY), nnz(isOut & inY), 100*mean(isOut(inY)), 100*mean(isOut(inY & leftEighth)), 100*mean(isOut(inY & ~leftEighth)));
 
 %% 図
 fig = createFigure([0 0 FIG_SIZE]);
@@ -88,8 +94,8 @@ fig.Visible = "off";
 tl = tiledlayout(fig, 1, 5, Padding="compact", TileSpacing="compact");
 axL = nexttile(tl, [1 4]);
 hold(axL, "on");
-hIn = plot(axL, pks(~isOut,1), yCor(~isOut), ".", Color=COLOR_POINT, MarkerSize=MARKER_SIZE);
-hOut = plot(axL, pks(isOut,1), yCor(isOut), ".", Color=COLOR_OUT, MarkerSize=MARKER_SIZE);
+hIn = plot(axL, pks(~isOut & inY,1), yCor(~isOut & inY), ".", Color=COLOR_POINT, MarkerSize=MARKER_SIZE);
+hOut = plot(axL, pks(isOut & inY,1), yCor(isOut & inY), ".", Color=COLOR_OUT, MarkerSize=MARKER_SIZE);
 hold(axL, "off");
 axL.YDir = "reverse";   % 写真と同じく、y が大きい（外側）を下にする
 xlim(axL, [1 n]);
