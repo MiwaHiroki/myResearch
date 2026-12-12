@@ -4,7 +4,7 @@
 % 自動追跡（trackGroove）は、直近に採った点から予測した y の前後 Tolerance [px] 以内にある溝底点を採る。
 % 1周分（1014）で、探す範囲 Tolerance を 2 px（保存した結果の値）と 1.0 px にして、保存したクリック位置から
 % 追跡し直す。1.0 px では、写真1の途中で溝を見失い、その先の列で溝底点を採れなくなる。
-% 溝を見失い始める所を写真に重ね、2つの探す範囲で採れた点を上下に並べて results/figures/progress/grooveBottomDetection/ に保存する。
+% 溝を見失い始める所を写真に重ね、2つの探す範囲で採れた点を左右に並べて results/figures/progress/grooveBottomDetection/ に保存する。
 % 保存した結果の追跡（探す範囲 2 px）が、求め直した結果と一致すること、点を採れなかった列の数が
 % 17 → 1,449 列（issue #35 本文の「確かめたこと」4の表）と一致することを確かめてから、図を作る。
 % experiments/ は読むだけで、何も保存しない。ginput は使わない。
@@ -12,6 +12,10 @@
 %
 % 前提：Research.prj を開いていること（撮影画像が MATLAB のパス上にあること）。
 % 2026/12/11作成
+% 2026/12/13 ユーザーの決定で、表示範囲を、溝を見失い始める所の周り（幅 29 px、高さ 25 px）に狭めた。2つの探す範囲の図は
+%            左右に並べる。追跡が各列で予測した y と、探す範囲（予測 ± Tolerance）の上端・下端の線を重ね、見失った
+%            原因（溝底点が探す範囲の外に出た）が読み取れるようにした。グリッドは描かない（ユーザーの指示）。
+%            前の図（65-71 ms）は、このスクリプトが作った図なので、削除してこの範囲の図に置き換えた
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -30,11 +34,11 @@ NUM_SEGMENTS = 10;      % 写真1枚あたりの区間の数
 EXPECT_LOST = [17 1449];   % 探す範囲ごとの、点を採れなかった列の数（1周分の合計。issue #35 本文）
 PHOTO = 1;              % 図にする写真
 MIN_RUN = 100;          % 溝を見失った所とみなす、点を採れない列が続く長さの下限 [列]
-X_BEFORE = 100;         % 溝を見失い始める列から、左へ切り出す幅 [px]
-X_AFTER = 100;          % 溝を見失い始める列から、右へ切り出す幅 [px]
-Y_HALF = 16;            % 切り出す高さの半分 [px]（溝を横切る方向）
-STYLE = struct("figSize", [16 10], "markerSize", 18, "fontSize", 9, "legendLocation", "northeast", ...
-    "colorAll", "cyan", "colorSel", "green");   % 色は docs/rules/figures.md の「色」（すべての溝底点 cyan、自動追跡 green）
+X_BEFORE = 14;          % 溝を見失い始める列から、左へ切り出す幅 [px]
+X_AFTER = 14;           % 溝を見失い始める列から、右へ切り出す幅 [px]
+Y_HALF = 12;            % 切り出す高さの半分 [px]（溝を横切る方向）
+STYLE = struct("figSize", [18 9.5], "markerSize", 18, "lineWidthAux", 0.5, "colorRange", "k", "fontSize", 9, "legendLocation", "northeast", ...
+    "colorAll", "cyan", "colorSel", "green");   % 探す範囲の線の色（表に無い。黒）は素材の説明に書く。色は docs/rules/figures.md の「色」（すべての溝底点 cyan、自動追跡 green）
 OVERWRITE = false;      % 同じ名前の図を上書きするか
 
 LABEL = struct("origD", "original", "inclBound", "inclusive bounds", "centroid", "centroid", "track", "tracking");
@@ -123,7 +127,7 @@ titleLines = ["Groove on image", "(" + LABEL.(UPSAMPLING) + ", " + LABEL.(BOUND)
 %% 4. 図
 fig = createFigure([0 0 STYLE.figSize]);
 fig.Visible = "off";
-tl = tiledlayout(fig, numel(TOLERANCES), 1, Padding="compact", TileSpacing="compact");
+tl = tiledlayout(fig, 1, numel(TOLERANCES), Padding="compact", TileSpacing="compact");
 for t = 1:numel(TOLERANCES)
     ax = nexttile(tl);
     imagesc(ax, photo(yr, xr), XData=xr([1 end]), YData=yr([1 end]));
@@ -131,21 +135,28 @@ for t = 1:numel(TOLERANCES)
     axis(ax, "image");
     ax.FontSize = STYLE.fontSize;
     ax.Toolbar.Visible = "off";
-    ylabel(ax, "$y$ [px]");
+    if t == 1
+        ylabel(ax, "$y$ [px]");
+    end
     hold(ax, "on");
-    h = gobjects(2,1);
+    h = gobjects(3,1);
     pts = pointsInView(PKS{i}, xr, yr);
     h(1) = scatter(ax, pts(:,1), pts(:,2), STYLE.markerSize, STYLE.colorAll, "filled", "o");
     f = FOUND{i,t};
     pts = pointsInView([XQ{i}(f), Y{i,t}(f)], xr, yr);
     h(2) = scatter(ax, pts(:,1), pts(:,2), STYLE.markerSize, STYLE.colorSel, "filled", "o");
+    % 追跡が各列で予測した y の前後 Tolerance の線（探す範囲の上端・下端）。線は、列ごとの段差が見えるように階段ではなく折れ線で描く
+    cols = find(XQ{i} >= xr(1) & XQ{i} <= xr(end));
+    yp = predictedY(XQ{i}, Y{i,t}, FOUND{i,t}, trk.fitLength, cols);
+    checkRange(PKS{i}, XQ{i}, Y{i,t}, FOUND{i,t}, cols, yp, TOLERANCES(t));
+    h(3) = plot(ax, XQ{i}(cols), yp + TOLERANCES(t), "-", Color=STYLE.colorRange, LineWidth=STYLE.lineWidthAux);
+    plot(ax, XQ{i}(cols), yp - TOLERANCES(t), "-", Color=STYLE.colorRange, LineWidth=STYLE.lineWidthAux);
     hold(ax, "off");
-    if t == numel(TOLERANCES)
-        xlabel(ax, "$x$ [px]");
-    end
+    grid(ax, "off");
+    xlabel(ax, "$x$ [px]");
     title(ax, "search range " + sprintf("%g", TOLERANCES(t)) + " px", FontSize=STYLE.fontSize);
-    lgd = legend(ax, h, ["all groove-bottom points", LABEL.(SELECT) + ", search range " + sprintf("%g", TOLERANCES(t)) + " px"], ...
-        Location=STYLE.legendLocation, NumColumns=2, FontSize=STYLE.fontSize*0.9);
+    lgd = legend(ax, h, ["all groove-bottom points", LABEL.(SELECT), "search range (predicted $y \pm$ " + sprintf("%g", TOLERANCES(t)) + " px)"], ...
+        Location=STYLE.legendLocation, NumColumns=1, FontSize=STYLE.fontSize*0.9);
     lgd.ItemHitFcn = @togglevisibility;
 end
 title(tl, titleLines, Interpreter="latex", FontSize=STYLE.fontSize*1.1);
@@ -160,4 +171,44 @@ function pks = pointsInView(pks, xRange, yRange)
     inView = pks(:,1) >= xRange(1) & pks(:,1) <= xRange(end) & ...
         pks(:,2) >= yRange(1) & pks(:,2) <= yRange(end);
     pks = pks(inView,:);
+end
+
+function yp = predictedY(xQ, y, found, fitLength, cols)
+% trackGroove（右向きに進む部分）が各列で使う予測の y を、列 cols について求める。最後に採った点から
+% fitLength 未満の採用点（5点以上）に直線をあてはめ、その列の x での値を予測にする。5点に足りなければ最後に採った点の y。
+% 採用点が無ければ NaN。found は、その列で点を採れたか。y は、採れた列だけ使う
+    MIN_FIT_POINTS = 5;   % trackGroove の MIN_FIT_POINTS と同じ
+    yp = NaN(numel(cols), 1);
+    for q = 1:numel(cols)
+        c = cols(q);
+        acc = find(found(1:c-1));
+        if isempty(acc)
+            continue
+        end
+        win = acc(xQ(acc) > xQ(acc(end)) - fitLength);
+        if numel(win) >= MIN_FIT_POINTS
+            pp = polyfit(xQ(win) - xQ(c), y(win), 1);
+            yp(q) = pp(2);
+        else
+            yp(q) = y(acc(end));
+        end
+    end
+end
+
+function checkRange(pks, xQ, y, found, cols, yp, tol)
+% 求めた予測が、追跡の結果と合うことを確かめる。点を採れた列は、採った点が予測から tol 以内にある。
+% 点を採れなかった列は、その列のすべての溝底点が予測から tol を超えて離れている
+    EPS_PX = 1e-9;
+    for q = 1:numel(cols)
+        c = cols(q);
+        if found(c)
+            ok = abs(y(c) - yp(q)) <= tol + EPS_PX;
+        else
+            cand = pks(pks(:,1) == xQ(c), 2);
+            ok = isempty(cand) || min(abs(cand - yp(q))) > tol - EPS_PX;
+        end
+        if ~ok
+            error("trackSearchRangeLostGroove:rangeMismatch", "x=%d：求めた探す範囲が、追跡の結果と合いません。", xQ(c));
+        end
+    end
 end
