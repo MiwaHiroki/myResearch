@@ -106,7 +106,7 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 | 数式 | `$y_c = (sum_i y_i D_i) / (sum_i D_i)$` |
 | 範囲の記号「~」（半角） | `\~`（`~` だけだと空白になる） |
 | 表 | `#tbl(columns: 3, align: (left, right, right), header: ([案], [外れ値], [振幅]), [直す前], [26], [32])` |
-| 非表示のスライド（背景が灰色。発表では飛ばす） | `#slide(title: [...], title-note: [（p18の詳細）], hidden: true)[...]` |
+| 非表示のスライド（背景が灰色。発表では飛ばす） | `#slide(title: [...], title-note: [(詳細)], hidden: true)[...]` |
 | 記号 `*` `#` `_` `$` `\` そのもの | 前に `\` を付ける（`\*`） |
 
 - 1つの段落は、途中で改行せずに1行で書く。ソースの改行は、日本語の文字の間でも空白になるためである。
@@ -116,7 +116,7 @@ typst compile --root slides slides/progress/2026-1117/20261117.typ
 例（11/17 の8ページ目に近い形）：
 
 ```typst
-#slide(title: [自動追跡の外れ値の解析], title-note: [（11/12追記）])[
+#slide(title: [自動追跡の外れ値の解析], title-note: [(11/12追記)])[
   - 画面中央の2, 3点を溝底の点として誤検出したことが判明 \
     #note[（ギリギリ溝底と言える場所には位置している）]
   - 溝底の下側に暗い部分が生じているのが原因
