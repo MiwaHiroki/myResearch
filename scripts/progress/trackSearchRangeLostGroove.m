@@ -12,6 +12,10 @@
 %
 % 前提：Research.prj を開いていること（撮影画像が MATLAB のパス上にあること）。
 % 2026/12/11作成
+% 2026/12/13（2回目）ユーザーの決定で、探す範囲 1.0 px の図に、初めて追跡に失敗した列（点を採れた最後の列 xLost-1 の次の列）での
+%            予測の直線（点を採れた最後の列までの採用点で当てはめた直線）と、その探す範囲（直線 ± Tolerance）を、
+%            別の色（COLOR_FIT）で重ね、凡例にも足した。直線は当てはめた区間（FitLength）から先まで延ばす。
+%            追跡が各列で直線を当てはめて、その探す範囲に点があるかを調べていることを伝えるため。
 % 2026/12/13 ユーザーの決定で、表示範囲を、溝を見失い始める所の周り（幅 29 px、高さ 25 px）に狭めた。2つの探す範囲の図は
 %            左右に並べる。追跡が各列で予測した y と、探す範囲（予測 ± Tolerance）の上端・下端の線を重ね、見失った
 %            原因（溝底点が探す範囲の外に出た）が読み取れるようにした。グリッドは描かない（ユーザーの指示）。
@@ -37,9 +41,9 @@ MIN_RUN = 100;          % 溝を見失った所とみなす、点を採れない
 X_BEFORE = 14;          % 溝を見失い始める列から、左へ切り出す幅 [px]
 X_AFTER = 14;           % 溝を見失い始める列から、右へ切り出す幅 [px]
 Y_HALF = 12;            % 切り出す高さの半分 [px]（溝を横切る方向）
-STYLE = struct("figSize", [18 9.5], "markerSize", 18, "lineWidthAux", 0.5, "colorRange", "k", "fontSize", 9, "legendLocation", "northeast", ...
+STYLE = struct("figSize", [18 9.5], "markerSize", 18, "lineWidthAux", 0.5, "lineWidthData", 1, "colorRange", "k", "colorFit", [0.4 0.4 1], "fontSize", 9, "legendLocation", "northeast", ...
     "colorAll", "cyan", "colorSel", "green");   % 探す範囲の線の色（表に無い。黒）は素材の説明に書く。色は docs/rules/figures.md の「色」（すべての溝底点 cyan、自動追跡 green）
-OVERWRITE = false;      % 同じ名前の図を上書きするか
+OVERWRITE = true;       % 同じ名前の図を上書きするか（この依頼と前の依頼で自分が作った図を作り直すので true）
 
 LABEL = struct("origD", "original", "inclBound", "inclusive bounds", "centroid", "centroid", "track", "tracking");
 THEME = "grooveBottomDetection";
@@ -100,7 +104,8 @@ if ~any(isLong)
     error("trackSearchRangeLostGroove:noRun", "写真%d に、点を採れない列が %d 列以上続く所がありません。", i, MIN_RUN);
 end
 r = find(isLong, 1);
-xLost = XQ{i}(runStart(r));
+xLostIdx = runStart(r);   % 溝を見失い始める列の番号
+xLost = XQ{i}(xLostIdx);
 runLen = runEnd(r) - runStart(r) + 1;
 fprintf("写真%d：探す範囲 %g px で、x=%d から %d 列続けて点を採れない（探す範囲 %g px では、その列のうち %d 列）\n", ...
     i, TOLERANCES(2), xLost, runLen, TOLERANCES(1), nnz(~FOUND{i,1}(runStart(r):runEnd(r))));
@@ -139,7 +144,7 @@ for t = 1:numel(TOLERANCES)
         ylabel(ax, "$y$ [px]");
     end
     hold(ax, "on");
-    h = gobjects(3,1);
+    h = gobjects(5,1);
     pts = pointsInView(PKS{i}, xr, yr);
     h(1) = scatter(ax, pts(:,1), pts(:,2), STYLE.markerSize, STYLE.colorAll, "filled", "o");
     f = FOUND{i,t};
@@ -151,11 +156,31 @@ for t = 1:numel(TOLERANCES)
     checkRange(PKS{i}, XQ{i}, Y{i,t}, FOUND{i,t}, cols, yp, TOLERANCES(t));
     h(3) = plot(ax, XQ{i}(cols), yp + TOLERANCES(t), "-", Color=STYLE.colorRange, LineWidth=STYLE.lineWidthAux);
     plot(ax, XQ{i}(cols), yp - TOLERANCES(t), "-", Color=STYLE.colorRange, LineWidth=STYLE.lineWidthAux);
+    labels = ["all groove-bottom points", LABEL.(SELECT), "search range ($\pm$ " + sprintf("%g", TOLERANCES(t)) + " px, each column)", ...
+        "line fitted up to $x$ = " + (xLost-1), "its search range ($\pm$ " + sprintf("%g", TOLERANCES(t)) + " px)"];
+    nShown = 3;   % 凡例に出す項目の数（直線は、最後の探す範囲の図だけ）
+    if t == numel(TOLERANCES)
+        % 初めて追跡に失敗した列 xLost での予測の直線。点を採れた最後の列までの採用点（最後の点から FitLength 未満）に直線をあてはめ、
+        % 切り出しの全体まで延ばす。trackGroove と同じ予測なので、xLost での値が predictedY と一致することを確かめる
+        acc = find(FOUND{i,t}(1:xLostIdx-1));
+        win = acc(XQ{i}(acc) > XQ{i}(acc(end)) - trk.fitLength);
+        pp = polyfit(XQ{i}(win) - XQ{i}(xLostIdx), Y{i,t}(win), 1);
+        if abs(pp(2) - predictedY(XQ{i}, Y{i,t}, FOUND{i,t}, trk.fitLength, xLostIdx)) > 1e-9
+            error("trackSearchRangeLostGroove:fitMismatch", "当てはめた直線が、追跡の予測と合いません。");
+        end
+        yFit = polyval(pp, XQ{i}(cols) - XQ{i}(xLostIdx));
+        fprintf("探す範囲 %g px：x=%d（初めて点を採れなかった列）での予測 y=%.3f、直線の傾き %.4f、当てはめた点 %d 点（x=%d〜%d）\n", ...
+            TOLERANCES(t), xLost, pp(2), pp(1), numel(win), XQ{i}(win(1)), XQ{i}(win(end)));
+        h(4) = plot(ax, XQ{i}(cols), yFit, "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthData);
+        h(5) = plot(ax, XQ{i}(cols), yFit + TOLERANCES(t), "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthAux);
+        plot(ax, XQ{i}(cols), yFit - TOLERANCES(t), "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthAux);
+        nShown = 5;
+    end
     hold(ax, "off");
     grid(ax, "off");
     xlabel(ax, "$x$ [px]");
     title(ax, "search range " + sprintf("%g", TOLERANCES(t)) + " px", FontSize=STYLE.fontSize);
-    lgd = legend(ax, h, ["all groove-bottom points", LABEL.(SELECT), "search range (predicted $y \pm$ " + sprintf("%g", TOLERANCES(t)) + " px)"], ...
+    lgd = legend(ax, h(1:nShown), labels(1:nShown), ...
         Location=STYLE.legendLocation, NumColumns=1, FontSize=STYLE.fontSize*0.9);
     lgd.ItemHitFcn = @togglevisibility;
 end
