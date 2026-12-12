@@ -147,9 +147,9 @@ fprintf("保存：%s\n図の出力先：%s\n", name, saveDir);
 
 %% ローカル関数（wideImageWidthThreshRange.m から写した）
 function mainRoot = findMainRoot(rootFolder)
-% worktree には data/・experiments/・results/ が無いので、その上のメインのチェックアウトを返す
+% worktree には results/multiGroove/ が無い（data/・experiments/ もある保証が無い）ので、その上のメインのチェックアウトを返す
     mainRoot = rootFolder;
-    if ~isfolder(fullfile(rootFolder, "data"))
+    if ~isfolder(fullfile(rootFolder, "results", "multiGroove"))
         cut = strfind(rootFolder, fullfile(".claude", "worktrees"));
         if ~isempty(cut)
             mainRoot = extractBefore(rootFolder, cut(1));
