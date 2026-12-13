@@ -89,7 +89,7 @@ h31 = drawFrame(ax, [1 w], yFrame31, COLOR_31CYC, LINE_WIDTH);
 hold(ax, "off");
 xlabel(ax, "$x$ [px]");
 ylabel(ax, "$y$ [px]");
-title(tl, "Image (" + LABEL.wideImg + ", photo " + PHOTO + ", crop frames)", FontSize=ax.FontSize*1.1);
+title(tl, "Image (" + LABEL.wideImg + ", photo " + PHOTO + ", crop frames)", Interpreter="latex", FontSize=ax.FontSize*1.1);
 lgd = legend(ax, [hCur h31], ["current image", "31 cycles (grooves " + (FIRST_GROOVE_NO - K_FRAME) + "-" + (FIRST_GROOVE_NO + K_FRAME) + ")"], ...
     Location=LEGEND_LOCATION, FontSize=ax.FontSize*0.9);
 lgd.Color = [0.2 0.2 0.2]; lgd.TextColor = "white"; lgd.EdgeColor = "white";   % 暗い写真の上で文字が読めるように、凡例の背景を暗くする

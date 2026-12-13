@@ -255,7 +255,7 @@ function fig = plotCrop(photo, xr, yr, pks, p, sel, trackNo, style, label, title
     hold(ax, "off");
     xlabel(ax, "$x$ [px]");
     ylabel(ax, "$y$ [px]");
-    title(tl, titleLines, FontSize=ax.FontSize*1.1);
+    title(tl, titleLines, Interpreter="latex", FontSize=ax.FontSize*1.1);
     lgd = legend(ax, [hAll hTrack hHist hInterp], ["all points", label.track, label.hist, "interpolated"], ...
         Location=style.legendLocation, NumColumns=2, FontSize=ax.FontSize*0.9);
     lgd.Color = [0.2 0.2 0.2]; lgd.TextColor = "white"; lgd.EdgeColor = "white";   % 白い点が見えるように、凡例の背景を暗くする

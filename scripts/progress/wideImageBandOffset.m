@@ -138,7 +138,7 @@ lgd.ItemHitFcn = @togglevisibility;
 name = "peakOffset_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
 title(tl, ["Peak offset (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], ...
-    FontSize=ax.FontSize*1.1);
+    Interpreter="latex", FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 saveFigure(fig, saveDir, name, Overwrite=OVERWRITE);
 close(fig);

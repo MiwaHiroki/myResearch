@@ -38,7 +38,7 @@
 ]
 
 // p4
-#slide(title: [外れ値付近の手動追跡と自動追跡の溝底点], title-note: [（該当部分）])[
+#slide(title: [外れ値付近の手動/自動追跡の溝底点], title-note: [（該当部分）])[
   #side-text[
     - 図：#cl(fig-magenta)[手動追跡]と#cl(fig-green)[自動追跡]で \ 　　選択された溝底点 \
       #note[(下)溝底範囲の#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]と重ねて表示]
@@ -60,15 +60,12 @@
     右：その3列の暗度の分布
 
     しきい値に近い暗度の行が \ 溝底範囲に入る \
-    →溝底点が下に変位する \
-    #note[しきい値に近い暗度の行は \ 溝の斜面に当たると思われる]
+    →溝底点が下に変位する
   ]
 
   #fig-at(..cell-left(top: 125pt), image("figures/grooveOnImage_origD_inclBound_centroid_track_1014_img8_715-716ms_grooveBtmRange_profileColumns.png"))
   // ユーザー未確認（2026-12-13 にカラーバーを付け、凡例を下に移して作り直した版）
-  // 図のタイトルを切り出しで除いた
-  #fig-at(..cell-right(top: 250pt), image("figures/darknessProfile_origD_inclBound_centroid_1014_img8_715-716ms.png"),
-    crop: (0, 0.1, 1, 1))
+  #fig-at(..cell-right(top: 200pt), image("figures/darknessProfile_origD_inclBound_centroid_1014_img8_715-716ms.png"))
 ]
 
 // p6
@@ -419,7 +416,7 @@
   #side-text(left: 290pt)[
     左：補正した溝底点 \
     右：そのy座標のヒストグラム \
-    #note[写真4の62\~112周目 \ （87周目の外側・内側25周ずつ） \ 度数の軸は対数 \ 色付きの点：p32で見る溝]
+    #note[写真4の62\~112周目 \ （87周目の外側・内側25周ずつ） \ 色付きの点：p32で見る溝]
 
     #cl(fig-red)[帯の範囲外]の点は、 \ 外側の溝で写真の左端に多い \
     →溝の位置が山の中心から \ ずれる？ (cf. p32) \

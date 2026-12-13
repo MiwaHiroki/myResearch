@@ -177,7 +177,7 @@ for iCrop = 1:numel(CROPS)
             "colorInterp",COLOR_INTERP), LABEL);
         title(ax, "width threshold " + WIDTH_VALUES(iW) + " px");
     end
-    title(tl, titleLines, FontSize=ax.FontSize*1.1);
+    title(tl, titleLines, Interpreter="latex", FontSize=ax.FontSize*1.1);
     fig.CreateFcn = "set(gcbo,'Visible','on')";
     saveFigure(fig, saveDir, name, Overwrite=OVERWRITE);
     close(fig);

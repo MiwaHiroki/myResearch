@@ -144,11 +144,11 @@ lgd = legend(axL, [hIn hOut hThLegend hMarkLegend], ["inside band ($\pm$" + BAND
 lgd.ItemHitFcn = @togglevisibility;
 axR = nexttile(tl);
 hold(axR, "on");
-% 度数は対数軸にする（帯の外の点は、山の間の1ビンに数点〜数十点で、線形の軸では棒に見えないため）。
-% 帯の外の点を含む全体（赤）を先に描き、その上に帯の中の点だけ（帯の中の色）を重ねる。度数 0 のビンは軸の下端（1）にそろえる
+% 度数は線形の軸にする（進捗報告では直感的に分かることを優先する。帯の外の点は線形では見えにくくなる）。
+% 帯の外の点を含む全体（赤）を先に描き、その上に帯の中の点だけ（帯の中の色）を重ねる。度数 0 のビンは軸の左端（0）にそろえる
 yEdge = binCenters([1 1:end end]);
-hTotal = patch(axR, max([1, countsIn + countsOut, 1], 1), yEdge, COLOR_OUT, EdgeColor=COLOR_OUT, LineWidth=HIST_LINE_WIDTH);
-hInside = patch(axR, max([1, countsIn, 1], 1), yEdge, COLOR_POINT, EdgeColor=COLOR_POINT, LineWidth=HIST_LINE_WIDTH);
+hTotal = patch(axR, [0, countsIn + countsOut, 0], yEdge, COLOR_OUT, EdgeColor=COLOR_OUT, LineWidth=HIST_LINE_WIDTH);
+hInside = patch(axR, [0, countsIn, 0], yEdge, COLOR_POINT, EdgeColor=COLOR_POINT, LineWidth=HIST_LINE_WIDTH);
 xline(axR, minPeakHeight, "-", Color=COLOR_AUX, LineWidth=LINE_WIDTH_AUX);
 for k = 1:numel(MARK_GROOVES)   % 山の頭（その溝の山の中心に最も近い、隣の2つのビンまでで度数が最大のビン）に点を置く
     c = p.centers(p.grooveNo == MARK_GROOVES(k));
@@ -161,19 +161,17 @@ for k = 1:numel(MARK_GROOVES)   % 山の頭（その溝の山の中心に最も�
     fprintf("  溝 %d：山の中心 y=%.1f px、山の頭の度数 %d（帯の外 %d）\n", MARK_GROOVES(k), c, topCount, countsOut(cand(jTop)));
 end
 hold(axR, "off");
-axR.XScale = "log";
-xlim(axR, [1 1e4]);
-xticks(axR, [1 100 1e4]);
+xlim(axR, [0 max(countsIn + countsOut) * 1.05]);   % 度数の最大に少し余白を付ける
 axR.YDir = "reverse";
 ylim(axR, yLim);
 axR.YTickLabel = [];
 grid(axR, "off");
 axR.Toolbar.Visible = "off";
-xlabel(axR, "Count (log scale)");
+xlabel(axR, "Count");
 axR.XMinorTick = "off";
 name = "grooveHistogram_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO;
 title(tl, ["Groove histogram (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ", " + LABEL.centroid + ",", ...
-    LABEL.hist + ", photo " + PHOTO + ")"], FontSize=axL.FontSize*1.1);
+    LABEL.hist + ", photo " + PHOTO + ")"], Interpreter="latex", FontSize=axL.FontSize*1.1);   % tiledlayout の文字は既定の解釈（setDefaultIntrpr）に従わないので、指定する
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 saveFigure(fig, saveDir, name, Overwrite=OVERWRITE);
 close(fig);

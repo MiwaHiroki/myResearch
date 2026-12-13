@@ -306,7 +306,7 @@ function fig = plotWave(A, k, tr, style, titleLines)
         names(end+1) = "photo boundary";
     end
     hold(ax, "off");
-    grid(ax, "on");
+    grid(ax, "off");
     xlim(ax, tr);
     ampLim = max(1, ceil(max(abs(A.amp(kk))) / style.ampLimStep) * style.ampLimStep);
     ylim(ax, [-ampLim ampLim]);

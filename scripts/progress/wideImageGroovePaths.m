@@ -77,8 +77,10 @@ names(isInner) = "groove " + GROOVES(isInner) + " (" + (GROOVES(isInner) - FIRST
 names(GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
 lgd = legend(ax, hL, names, Location=LEGEND_LOCATION, FontSize=ax.FontSize*0.9);
 lgd.Color = [0.2 0.2 0.2]; lgd.TextColor = "white"; lgd.EdgeColor = "white";   % 暗い写真の上で文字が読めるように、凡例の背景を暗くする
-title(tl, ["Groove on image (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
-    LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], FontSize=ax.FontSize*1.1);
+% 図の幅が狭く、LaTeX の字は幅が広いので、3行に分ける
+title(tl, ["Groove on image (" + LABEL.wideImg + ", " + LABEL.origD + ",", ...
+    LABEL.(BOUND) + ", " + LABEL.centroid + ", " + LABEL.hist + ",", ...
+    "photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], Interpreter="latex", FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 name = "grooveOnImage_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
 saveFigure(fig, saveDir, name, Overwrite=OVERWRITE);

@@ -117,7 +117,7 @@ legend(ax, [hLines hThresh], [names, "$D_\mathrm{th}$"], Location=LEGEND_LOCATIO
 name = "darknessProfile_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
 title(tl, ["Darkness profile (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], ...
-    FontSize=ax.FontSize*1.1);
+    Interpreter="latex", FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 saveFigure(fig, saveDir, name, Overwrite=OVERWRITE);
 close(fig);

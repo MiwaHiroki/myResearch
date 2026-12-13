@@ -153,7 +153,7 @@ nameProfile = "brightnessProfile_wideImg_origD_" + BOUND + "_centroid_hist_img" 
     min(BRIGHT_GROOVES) + "-" + max(BRIGHT_GROOVES);
 title(tl, ["Brightness profile (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(BRIGHT_GROOVES) + "-" + max(BRIGHT_GROOVES) + ")"], ...
-    FontSize=ax.FontSize*1.1);
+    Interpreter="latex", FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 saveFigure(fig, saveDir, nameProfile, Overwrite=OVERWRITE);
 close(fig);
@@ -220,7 +220,7 @@ xlabel(ax, "$x$ [px]");
 ylabel(ax, "$y$ [px]");
 nameImage = "image_wideImg_img" + PHOTO + partName;
 title(tl, ["Image (" + LABEL.wideImg + ", photo " + PHOTO + ", segment " + SEGMENT + ",", ...
-    "grooves " + VIEW_GROOVES(1) + "-" + VIEW_GROOVES(2) + ")"], FontSize=ax.FontSize*1.1);
+    "grooves " + VIEW_GROOVES(1) + "-" + VIEW_GROOVES(2) + ")"], Interpreter="latex", FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 saveFigure(fig, saveDir, nameImage, Overwrite=OVERWRITE);
 close(fig);
@@ -253,7 +253,7 @@ lgd.ItemHitFcn = @togglevisibility;
 nameGroove = "grooveOnImage_wideImg_origD_" + BOUND + "_centroid_hist_" + (2*K_VIEW+1) + "cyc_img" + PHOTO + partName;
 title(tl, ["Groove on image (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", " + (2*K_VIEW+1) + " cycles, photo " + PHOTO + ", segment " + SEGMENT + ",", ...
-    "grooves " + VIEW_GROOVES(1) + "-" + VIEW_GROOVES(2) + ")"], FontSize=ax.FontSize*1.1);
+    "grooves " + VIEW_GROOVES(1) + "-" + VIEW_GROOVES(2) + ")"], Interpreter="latex", FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";
 saveFigure(fig, saveDir, nameGroove, Overwrite=OVERWRITE);
 close(fig);
