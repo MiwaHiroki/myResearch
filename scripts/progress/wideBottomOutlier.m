@@ -39,6 +39,9 @@
 %            （前は、幅が WIDE_MIN 未満が magenta、以上が green。magenta は手動選択の色）。M3 の3列の色は、
 %            MATLAB の既定の色の順番に任せず、同じ値を COLOR_COLUMNS にした（値は前と同じ）。
 %            OVERWRITE=true で M2・M3 を作り直した。色以外は変えていない
+% 2026/12/13 ユーザーの依頼（12/08 のスライドの作り直し）で、M3 のグリッドを消し、暗さの軸を [0 1]、目盛りの間隔を 0.1 にし、
+%            カラーバー（flipud(gray)、clim [0 1]、表示範囲は暗さの軸と同じ）を付けた。OVERWRITE=true で M3 だけを
+%            作り直した（MAKE_FIGS.crop=false）。折れ線の色は変えていない
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -67,11 +70,11 @@ LEGEND_LOCATION_CROP = "northeast"; % 凡例の位置（描画領域の右上。
 % M3：暗さの分布
 PROFILE_X = [1861 1862 1865]; % 暗さの分布を描く列（写真の中の px）。1861 は幅3のふつうの列
 PROFILE_Y = [280 295];        % 描く y の範囲 [px]
-D_LIM = [0.35 1.0];           % 暗さの軸の範囲。上限は、右上の凡例が折れ線の最大（約 0.74）より上に来るように
-                              % 0.8 から上げた（ユーザーの決定、2026-11-23）
-D_TICK = 0.05;                % 暗さの軸の目盛りの間隔
+D_LIM = [0 1];                % 暗さの軸の範囲。暗さは 0〜1 の値を取るので必ず [0 1] にし、カラーバーの表示範囲（Limits）と
+                              % clim も同じにする（2026-12-13、ユーザーの決定。前は [0.35 1.0]）
+D_TICK = 0.1;                 % 暗さの軸の目盛りの間隔
 FIG_SIZE_PROFILE = [16 8];    % 図の大きさ [cm]（12/08 のスライドで写真の図と上下に並べるため、高さを 10 から 8 にした）
-LEGEND_LOCATION_PROFILE = "northeast"; % 凡例の位置（右上、2列。同じ色の折れ線と重心の線が同じ行に並ぶ）。
+LEGEND_LOCATION_PROFILE = "south"; % 凡例の位置（右上、2列。同じ色の折れ線と重心の線が同じ行に並ぶ）。
                                        % 凡例が重心の線3本の上の部分にかかるのは、ユーザーが受け入れた
                                        % （ユーザーの決定、2026-11-23）
 LINE_WIDTH_DATA = 1;    % 暗さの折れ線の太さ [pt]（docs/rules/figures.md「線と点」のデータの線）
@@ -87,8 +90,8 @@ COLOR_COLUMNS = [0 0.447 0.741; 0.85 0.325 0.098; 0.929 0.694 0.125];  % M3 の3
                                                      % MATLAB の既定の最初の3色。wideBottomOutlierRangeColumns.m・
                                                      % wideBottomOutlierDarkness3d.m の3列の色と同じ）
 FONT_SIZE = 9;          % 目盛りの文字 [pt]。軸ラベル・タイトルはその 1.1 倍、凡例は 0.9 倍（MATLAB の既定）
-MAKE_FIGS = struct("crop",true,"profile",true); % 作る図（crop は M2、profile は M3）。片方だけ作り直すときに使う
-OVERWRITE = false;      % 同じ名前の図を上書きするか（作り直すときだけ true にする）
+MAKE_FIGS = struct("crop",false,"profile",true); % 作る図（crop は M2、profile は M3）。片方だけ作り直すときに使う
+OVERWRITE = true;       % 同じ名前の図を上書きするか（作り直すときだけ true にする）
 
 THEME = "grooveBottomDetection";
 saveDir = figureDir(rootFolder, "progress", THEME);
@@ -320,11 +323,16 @@ function fig = plotProfiles(darkness,yProfile,info,dThresh,style,titleLines)
     end
     hThresh = yline(ax,dThresh,"k-",LineWidth=style.lineWidthAux);
     hold(ax,"off");
-    grid(ax,"on");
+    grid(ax,"off");
     xlim(ax,yProfile([1 end]));
     xticks(ax,yProfile);
     ylim(ax,style.dLim);
     yticks(ax,style.dLim(1):style.dTick:style.dLim(2));
+    colormap(ax,flipud(gray)); clim(ax,[0 1]);   % 暗さが大きいほど黒い。clim は [0 1] に固定する（docs/rules/figures.md「暗度を3次元で描く図」と同じ）
+    c = colorbar(ax); c.Layout.Tile = "east";
+    c.Limits = style.dLim;                       % 表示範囲を暗さの軸の範囲と同じにする
+    c.Ticks = style.dLim(1):style.dTick:style.dLim(2);
+    c.Label.String = "Darkness $D$"; c.Label.Interpreter = "latex";
     xlabel(ax,"$y$ [px]");
     ylabel(ax,"Darkness $D$");
     title(ax,titleLines);

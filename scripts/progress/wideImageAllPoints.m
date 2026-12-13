@@ -13,6 +13,10 @@
 %
 % 前提：Research.prj を開いていること。worktree で実行するときは、data/・results/ はメインのチェックアウトを読む。
 % 2026/12/13作成（issue #40）
+% 2026/12/13（2回目）ユーザーの依頼（12/08 のスライドの作り直し）で、図に描く溝を 51 周分（62〜112 周目。素材 M5 の
+%            peakOffset の図と同じ範囲）にし、帯の外の点をヒストグラムでも色（左の図と同じ赤）で分けた
+%            （棒を、帯の中の点と外の点に分けて積み重ねる）。87周目と、素材 M5 で比べた4本（62・67・107・112 周目）の
+%            山の頭に、素材 M5 と同じ色の点を置き、M5 とのつながりを見せる。OVERWRITE=true で作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -30,7 +34,8 @@ BAND_HEIGHT = 468;
 L_MASK = 20;
 D_THRESH = 0.6;
 WIDTH_THRESH = 4;
-GROOVE_RANGE = [72 102];               % 図に描く溝の番号の範囲（31周分とおおよそ同じ。2026-12-13 に、溝が多すぎるので絞った）
+GROOVE_RANGE = [62 112];               % 図に描く溝の番号の範囲（51周分。素材 M5 の peakOffset の図と同じ範囲。2026-12-13、ユーザーの依頼。前は 72〜102）
+MARK_GROOVES = [62 67 87 107 112];     % 山の頭に点を置く溝の番号（素材 M5 の peakOffset の図の5本）
 FIRST_GROOVE_NO = 87;                  % 87周目の溝の番号
 Y_PAD = 20;                            % 縦軸の範囲を、範囲の端の山の中心から広げる幅 [px]
 
@@ -44,6 +49,10 @@ LEGEND_LOCATION = "northeast";
 COLOR_POINT = [0 0.55 0.65];
 COLOR_OUT = [0.85 0 0];
 COLOR_AUX = [0.4 0.4 0.4];
+COLORS_MARK = struct("g62", [0 0.25 0.65], "g67", [0.4 0.6 0.95], "g87", [0 0.65 0], ...
+    "g107", [0.9 0.5 0.7], "g112", [0.6 0 0.4]);   % 素材 M5（wideImageBandOffset.m）と同じ色（87周目は緑、外側は青系、内側は赤紫系）
+HIST_LINE_WIDTH = 0.5;                 % ヒストグラムの輪郭の太さ [pt]（1 px 幅のビンが細く消えないように、棒の色と同じ色の線を付ける）
+MARK_SIZE = 4;                         % 山の頭の点の大きさ（plot の MarkerSize [pt]）
 OVERWRITE = true;
 
 THEME = "multiGroove";
@@ -80,13 +89,28 @@ leftEighth = pks(:,1) <= n / 8;
 fprintf("最も近い山の中心から ±%d px の外にある点：全体 %d 点（%.1f%%）、写真の左 1/8 では %.1f%%、残りでは %.1f%%\n", ...
     BAND_TOL, nnz(isOut), 100*mean(isOut), 100*mean(isOut(leftEighth)), 100*mean(isOut(~leftEighth)));
 
-[counts, edges] = histcounts(yCor, BinWidth=BIN_WIDTH);
+[~, edges] = histcounts(yCor, BinWidth=BIN_WIDTH);
+countsIn = histcounts(yCor(~isOut), edges);    % 帯の中の点の度数
+countsOut = histcounts(yCor(isOut), edges);    % 帯の外の点の度数
 binCenters = edges(1:end-1) + diff(edges)/2;
 inRange = p.grooveNo >= GROOVE_RANGE(1) & p.grooveNo <= GROOVE_RANGE(2);
 yLim = [min(p.centers(inRange)) - Y_PAD, max(p.centers(inRange)) + Y_PAD];
 inY = yCor >= yLim(1) & yCor <= yLim(2);
 fprintf("縦軸の範囲 %.0f〜%.0f px（溝 %d〜%d の山の中心から %d px 広げた）。この範囲の点 %d 点のうち、帯の外の点 %d 点（%.1f%%）、写真の左 1/8 では %.1f%%、残りでは %.1f%%\n", ...
     yLim, GROOVE_RANGE, Y_PAD, nnz(inY), nnz(isOut & inY), 100*mean(isOut(inY)), 100*mean(isOut(inY & leftEighth)), 100*mean(isOut(inY & ~leftEighth)));
+% 帯の外の点を、最も近い山の溝ごとに数える（溝の番号は、山の中心を並べた順。保存した結果の grooveNo と同じ並び）
+[~, order] = sort(p.centers(:));
+grooveOfPeak = p.grooveNo(order);
+grooveNear = grooveOfPeak(iNear);
+fprintf("帯の外の点の数（溝の番号ごと。範囲 %d〜%d 周目）\n", GROOVE_RANGE);
+numOutPer = zeros(1, GROOVE_RANGE(2) - GROOVE_RANGE(1) + 1);
+for g = GROOVE_RANGE(1):GROOVE_RANGE(2)
+    numOutPer(g - GROOVE_RANGE(1) + 1) = nnz(isOut & grooveNear == g);
+end
+fprintf("  %s\n", join(compose("%d:%d", (GROOVE_RANGE(1):GROOVE_RANGE(2))', numOutPer'), " "));
+inGr = grooveNear >= GROOVE_RANGE(1) & grooveNear <= GROOVE_RANGE(2);
+fprintf("  範囲内の溝の点 %d 点のうち、帯の外 %d 点（%.2f%%）。外側の2周目まで（62・63 周目と 111・112 周目）の帯の外 %d 点\n", ...
+    nnz(inGr), nnz(isOut & inGr), 100*mean(isOut(inGr)), sum(numOutPer(ismember(GROOVE_RANGE(1):GROOVE_RANGE(2), [62 63 111 112]))));
 
 %% 図
 fig = createFigure([0 0 FIG_SIZE]);
@@ -96,6 +120,13 @@ axL = nexttile(tl, [1 4]);
 hold(axL, "on");
 hIn = plot(axL, pks(~isOut & inY,1), yCor(~isOut & inY), ".", Color=COLOR_POINT, MarkerSize=MARKER_SIZE);
 hOut = plot(axL, pks(isOut & inY,1), yCor(isOut & inY), ".", Color=COLOR_OUT, MarkerSize=MARKER_SIZE);
+% 凡例用（山の頭の点と同じ色・形の点。右の図の点は、左の図の凡例には使えないので、左の図に見えない点を置く）
+hMarkLegend = gobjects(1, numel(MARK_GROOVES));
+for k = 1:numel(MARK_GROOVES)
+    hMarkLegend(k) = plot(axL, NaN, NaN, "o", Color=COLORS_MARK.("g" + MARK_GROOVES(k)), ...
+        MarkerFaceColor=COLORS_MARK.("g" + MARK_GROOVES(k)), MarkerSize=MARK_SIZE);
+end
+hThLegend = plot(axL, NaN, NaN, "-", Color=COLOR_AUX, LineWidth=LINE_WIDTH_AUX);   % 右の図の山の高さのしきい値の線（凡例用）
 hold(axL, "off");
 axL.YDir = "reverse";   % 写真と同じく、y が大きい（外側）を下にする
 xlim(axL, [1 n]);
@@ -104,20 +135,42 @@ grid(axL, "off");
 axL.Toolbar.Visible = "off";
 xlabel(axL, "$x$ [px]");
 ylabel(axL, "$y$ after detrending [px]");
-lgd = legend(axL, [hIn hOut], ["inside band ($\pm$" + BAND_TOL + " px)", "outside band"], Location=LEGEND_LOCATION);
+names = "groove " + MARK_GROOVES + " (" + abs(MARK_GROOVES - FIRST_GROOVE_NO) + " outer)";
+isInnerM = MARK_GROOVES > FIRST_GROOVE_NO;
+names(isInnerM) = "groove " + MARK_GROOVES(isInnerM) + " (" + (MARK_GROOVES(isInnerM) - FIRST_GROOVE_NO) + " inner)";
+names(MARK_GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
+lgd = legend(axL, [hIn hOut hThLegend hMarkLegend], ["inside band ($\pm$" + BAND_TOL + " px)", "outside band", "peak threshold", names], ...
+    Location=LEGEND_LOCATION, NumColumns=2);
 lgd.ItemHitFcn = @togglevisibility;
 axR = nexttile(tl);
 hold(axR, "on");
-barh(axR, binCenters, counts, 1, FaceColor=COLOR_POINT, EdgeColor="none");
-hTh = xline(axR, minPeakHeight, "-", Color=COLOR_AUX, LineWidth=LINE_WIDTH_AUX);
+% 度数は対数軸にする（帯の外の点は、山の間の1ビンに数点〜数十点で、線形の軸では棒に見えないため）。
+% 帯の外の点を含む全体（赤）を先に描き、その上に帯の中の点だけ（帯の中の色）を重ねる。度数 0 のビンは軸の下端（1）にそろえる
+yEdge = binCenters([1 1:end end]);
+hTotal = patch(axR, max([1, countsIn + countsOut, 1], 1), yEdge, COLOR_OUT, EdgeColor=COLOR_OUT, LineWidth=HIST_LINE_WIDTH);
+hInside = patch(axR, max([1, countsIn, 1], 1), yEdge, COLOR_POINT, EdgeColor=COLOR_POINT, LineWidth=HIST_LINE_WIDTH);
+xline(axR, minPeakHeight, "-", Color=COLOR_AUX, LineWidth=LINE_WIDTH_AUX);
+for k = 1:numel(MARK_GROOVES)   % 山の頭（その溝の山の中心に最も近い、隣の2つのビンまでで度数が最大のビン）に点を置く
+    c = p.centers(p.grooveNo == MARK_GROOVES(k));
+    [~, ib] = min(abs(binCenters - c));
+    cand = max(1, ib-1) : min(numel(binCenters), ib+1);
+    tot = countsIn(cand) + countsOut(cand);
+    [topCount, jTop] = max(tot);
+    col = COLORS_MARK.("g" + MARK_GROOVES(k));
+    plot(axR, topCount, binCenters(cand(jTop)), "o", Color=col, MarkerFaceColor=col, MarkerSize=MARK_SIZE);
+    fprintf("  溝 %d：山の中心 y=%.1f px、山の頭の度数 %d（帯の外 %d）\n", MARK_GROOVES(k), c, topCount, countsOut(cand(jTop)));
+end
 hold(axR, "off");
+axR.XScale = "log";
+xlim(axR, [1 1e4]);
+xticks(axR, [1 100 1e4]);
 axR.YDir = "reverse";
 ylim(axR, yLim);
 axR.YTickLabel = [];
 grid(axR, "off");
 axR.Toolbar.Visible = "off";
-xlabel(axR, "Count");
-legend(axR, hTh, "peak threshold", Location="southeast");
+xlabel(axR, "Count (log scale)");
+axR.XMinorTick = "off";
 name = "grooveHistogram_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO;
 title(tl, ["Groove histogram (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ", " + LABEL.centroid + ",", ...
     LABEL.hist + ", photo " + PHOTO + ")"], FontSize=axL.FontSize*1.1);

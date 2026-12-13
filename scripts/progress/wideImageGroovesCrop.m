@@ -16,6 +16,8 @@
 %       評価の実行フォルダ results/multiGroove/<RUN_NAME>/ があること。worktree で実行するときは、
 %       results/ は worktree ごとに別なので、実行フォルダのあるメインのチェックアウトを読む。
 % 2026/12/08作成（issue #40）
+% 2026/12/13 ユーザーの依頼（12/08 のスライドの作り直し）で、区間7の図の x の範囲を、区間の幅の2倍に広げた（X_SCALE）。
+%            ほかの区間の図は変えず、9枚をすべて作り直した（OVERWRITE=true）
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -27,6 +29,8 @@ PHOTO = 5;                             % 写真の番号（処理の順。ファ
 NUM_IMAGES = 8;                        % 写真の枚数
 NUM_SEGMENTS = 10;                     % 写真1枚あたりの区間の数
 SEGMENTS = [7 1 3];                    % 図にする区間。順に、補間が少ない所・左端で補間が多い所・まばらに補間が多い所
+X_SCALE = [2 1 1];                     % 区間ごとの、表示する x の範囲の倍率（区間の幅に対する割合。区間の中心を保って広げる）。
+                                       % 区間7は、スライドに余白ができたので2倍にした（2026-12-13、ユーザーの依頼）
 SEGMENT_ROLE = ["good" "leftEdge" "sparse"];   % 区間の役割（素材ファイルの説明用。名前には使わない）
 K_VALUES = [5 10 15];                  % 87周目の外側・内側それぞれの本数（11・21・31周分）
 FIRST_GROOVE_NO = 87;                  % 1本目（自動追跡した溝）の溝の番号
@@ -117,6 +121,11 @@ edgesSeg = [0; cumsum(counts(:))];
 for iSeg = 1:numel(SEGMENTS)
     seg = SEGMENTS(iSeg);
     xr = edgesSeg(seg)+1 : edgesSeg(seg+1);
+    if X_SCALE(iSeg) ~= 1   % 区間の中心を保って、x の範囲を広げる（写真の端を超えない）
+        half = round(numel(xr) * X_SCALE(iSeg) / 2);
+        mid = round((xr(1) + xr(end)) / 2);
+        xr = max(1, mid - half) : min(size(photo,2), mid + half - 1);
+    end
     for k = K_VALUES
         numGrooves = 2*k + 1;
         rng = FIRST_GROOVE_NO + [-k k];

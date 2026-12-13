@@ -8,6 +8,7 @@
 %
 % 前提：Research.prj を開いていること。評価の実行フォルダ results/multiGroove/<RUN_NAME>/ があること。
 % 2026/12/13作成（issue #40）
+% 2026/12/13（2回目）カラーバーのラベルの Interpreter を latex にした（ユーザーの決定：文字は必ず LaTeX）。図を作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -102,7 +103,7 @@ for s = 1:numel(AUDIO)
     hSurf.FaceColor = "flat"; hSurf.EdgeColor = "none";
     c = colorbar(ax);
     c.Layout.Tile = "east";
-    c.Label.String = "Magnitude [dB]";
+    c.Label.String = "Magnitude [dB]"; c.Label.Interpreter = "latex";   % カラーバーのラベルは既定では LaTeX にならない
     title(ax, ["Spectrogram " + titleLines(1), titleLines(2)]);
     ax.Toolbar.Visible = "off";
     grid(ax, "off");

@@ -6,6 +6,7 @@
 % 外側・内側の溝で並べる。上側と下側の差も暗度で出す（溝底から 3〜8 px の平均の差。上側 − 下側）。
 % 暗度の差は −(画素値の差)/255 なので、評価の grooveMetrics.csv の upperMinusLower（画素値の差）と照らして確かめる。
 % 暗度の軸は [0 1] にし、しきい値 D_th の線を描く（2026-12-13）。
+% 名前は darknessProfile（溝に沿って平均した暗度の分布。2026-12-13、ユーザーの決定。語彙表は後で広げる）。旧名 grooveDarknessProfile_... の図は消した。
 % 前の図（画素値を縦軸にした brightnessProfile_...）は、ユーザーが使わないので消した。
 % 写真は評価スクリプトと同じ処理で読み直す。グリッドは表示しない。ginput は使わない。
 % 実行フォルダ・data/ は読むだけで、何も保存しない。
@@ -113,8 +114,8 @@ isInner = GROOVES > FIRST_GROOVE_NO;
 names(isInner) = "groove " + GROOVES(isInner) + " (" + (GROOVES(isInner) - FIRST_GROOVE_NO) + " inner)";
 names(GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
 legend(ax, [hLines hThresh], [names, "$D_\mathrm{th}$"], Location=LEGEND_LOCATION, NumColumns=2);
-name = "grooveDarknessProfile_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
-title(tl, ["Groove darkness profile (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
+name = "darknessProfile_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
+title(tl, ["Darkness profile (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], ...
     FontSize=ax.FontSize*1.1);
 fig.CreateFcn = "set(gcbo,'Visible','on')";

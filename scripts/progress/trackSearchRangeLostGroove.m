@@ -14,8 +14,10 @@
 % 2026/12/11作成
 % 2026/12/13（2回目）ユーザーの決定で、探す範囲 1.0 px の図に、初めて追跡に失敗した列（点を採れた最後の列 xLost-1 の次の列）での
 %            予測の直線（点を採れた最後の列までの採用点で当てはめた直線）と、その探す範囲（直線 ± Tolerance）を、
-%            別の色（COLOR_FIT）で重ね、凡例にも足した。直線は当てはめた区間（FitLength）から先まで延ばす。
+%            別の色（COLOR_FIT）で重ね、凡例にも足した。直線は当てはめた区間（FitLength）から先まで延ばす（3回目の直しで、最後の点から右だけにした）。
 %            追跡が各列で直線を当てはめて、その探す範囲に点があるかを調べていることを伝えるため。
+% 2026/12/13（3回目）ユーザーの依頼で、予測の直線とその探す範囲を、点を採れた最後の列（xLost-1）から右だけに描くようにした
+%            （前は切り出しの左端から描いていて、左側は意味が無かった）。OVERWRITE=true で作り直した
 % 2026/12/13 ユーザーの決定で、表示範囲を、溝を見失い始める所の周り（幅 29 px、高さ 25 px）に狭めた。2つの探す範囲の図は
 %            左右に並べる。追跡が各列で予測した y と、探す範囲（予測 ± Tolerance）の上端・下端の線を重ね、見失った
 %            原因（溝底点が探す範囲の外に出た）が読み取れるようにした。グリッドは描かない（ユーザーの指示）。
@@ -168,12 +170,13 @@ for t = 1:numel(TOLERANCES)
         if abs(pp(2) - predictedY(XQ{i}, Y{i,t}, FOUND{i,t}, trk.fitLength, xLostIdx)) > 1e-9
             error("trackSearchRangeLostGroove:fitMismatch", "当てはめた直線が、追跡の予測と合いません。");
         end
-        yFit = polyval(pp, XQ{i}(cols) - XQ{i}(xLostIdx));
+        colsFit = cols(XQ{i}(cols) >= XQ{i}(xLostIdx-1));   % 点を採れた最後の列から右だけに描く（左は、直線を当てはめた区間で、予測としては意味が無い）
+        yFit = polyval(pp, XQ{i}(colsFit) - XQ{i}(xLostIdx));
         fprintf("探す範囲 %g px：x=%d（初めて点を採れなかった列）での予測 y=%.3f、直線の傾き %.4f、当てはめた点 %d 点（x=%d〜%d）\n", ...
             TOLERANCES(t), xLost, pp(2), pp(1), numel(win), XQ{i}(win(1)), XQ{i}(win(end)));
-        h(4) = plot(ax, XQ{i}(cols), yFit, "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthData);
-        h(5) = plot(ax, XQ{i}(cols), yFit + TOLERANCES(t), "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthAux);
-        plot(ax, XQ{i}(cols), yFit - TOLERANCES(t), "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthAux);
+        h(4) = plot(ax, XQ{i}(colsFit), yFit, "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthData);
+        h(5) = plot(ax, XQ{i}(colsFit), yFit + TOLERANCES(t), "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthAux);
+        plot(ax, XQ{i}(colsFit), yFit - TOLERANCES(t), "-", Color=STYLE.colorFit, LineWidth=STYLE.lineWidthAux);
         nShown = 5;
     end
     hold(ax, "off");
