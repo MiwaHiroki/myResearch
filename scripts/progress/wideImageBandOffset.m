@@ -16,6 +16,7 @@
 %       worktree で実行するときは、data/・experiments/・results/ は worktree に無いので、
 %       メインのチェックアウトを読む。
 % 2026/12/11作成（issue #40）
+% 2026/12/13 ユーザーの依頼（12/08 のスライドの作り直し）で、縦軸を上下逆にした（上がマイナス）。OVERWRITE=true で作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -40,8 +41,8 @@ FIG_SIZE = [12 8];        % 図の大きさ [cm]（素材 M2 の波形と同じ�
 LINE_WIDTH_DATA = 1;      % データの線の太さ [pt]
 LINE_WIDTH_AUX = 0.5;     % 補助の線の太さ [pt]
 MARKER_SIZE = 20;         % 区間ごとの点の大きさ（SizeData）
-LEGEND_LOCATION = "northeast";
-Y_LIM = [-4 8];           % 縦軸の範囲 [px]（帯の ±3 px と、最大のずれ 4.5 px が入る。上の 5〜8 px は凡例の場所）
+LEGEND_LOCATION = "southeast";   % 縦軸を上下逆にしたので、凡例の場所（5〜8 px）は下になる
+Y_LIM = [-4 8];           % 縦軸の範囲 [px]（帯の ±3 px と、最大のずれ 4.5 px が入る。5〜8 px は凡例の場所）
 % 色（docs/rules/figures.md の「白い背景に波形・暗度の分布を描く図」の表に、溝ごとの色は無いので、この issue の
 % 素材で決める。87周目は自動追跡の色、外側は青系、内側は赤紫系。87周目から遠いほど濃い）
 COLORS = struct("g62", [0 0.25 0.65], "g67", [0.4 0.6 0.95], "g87", [0 0.65 0], "g107", [0.9 0.5 0.7], "g112", [0.6 0 0.4]);
@@ -125,6 +126,7 @@ end
 hold(ax, "off");
 ax.Toolbar.Visible = "off";
 ylim(ax, Y_LIM);
+ax.YDir = "reverse";   % 上がマイナス（素材 M8 の溝底点の図の縦軸の向きにそろえる。2026-12-13、ユーザーの依頼）
 xlim(ax, [0 numel(xQuery)]);
 xlabel(ax, "$x$ [px]");
 ylabel(ax, "Offset from peak center [px]");

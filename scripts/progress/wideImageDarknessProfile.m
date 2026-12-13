@@ -13,6 +13,7 @@
 %
 % 前提：Research.prj を開いていること。worktree で実行するときは、data/・results/ はメインのチェックアウトを読む。
 % 2026/12/13作成（issue #40）
+% 2026/12/13（2回目）ユーザーの依頼（12/08 のスライドの作り直し）で、暗い・明るいが分かるようにカラーバー（範囲 [0 1]）を付けた。OVERWRITE=true で作り直した
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -114,6 +115,11 @@ isInner = GROOVES > FIRST_GROOVE_NO;
 names(isInner) = "groove " + GROOVES(isInner) + " (" + (GROOVES(isInner) - FIRST_GROOVE_NO) + " inner)";
 names(GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
 legend(ax, [hLines hThresh], [names, "$D_\mathrm{th}$"], Location=LEGEND_LOCATION, NumColumns=2);
+% カラーバー：暗度の軸（ylim）と同じ範囲 [0 1] を出す（scripts/progress/wideBottomOutlier.m の darknessProfile と同じ作り方）
+colormap(ax, flipud(gray)); clim(ax, Y_LIM);   % 暗いほど黒い。clim は [0 1] に固定する
+c = colorbar(ax); c.Layout.Tile = "east";
+c.Limits = Y_LIM;
+c.Label.String = "Darkness $D$"; c.Label.Interpreter = "latex";
 name = "darknessProfile_wideImg_origD_" + BOUND + "_centroid_hist_img" + PHOTO + "_grooveNo" + min(GROOVES) + "-" + max(GROOVES);
 title(tl, ["Darkness profile (" + LABEL.wideImg + ", " + LABEL.origD + ", " + LABEL.(BOUND) + ",", ...
     LABEL.centroid + ", " + LABEL.hist + ", photo " + PHOTO + ", grooves " + min(GROOVES) + "-" + max(GROOVES) + ")"], ...
