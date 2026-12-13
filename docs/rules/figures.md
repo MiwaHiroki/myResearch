@@ -116,7 +116,8 @@ Claude（メインセッション・サブエージェントとも）が図を�
 - ファイル名と同じ情報を、同じ順に書く。ファイル名だけ、タイトルだけにある情報を作らない。
 - 種類と条件は、ファイル名と同じく、図に実際に描いたものに合わせる（[種類と条件は、描いたものに合わせる](#種類と条件は描いたものに合わせる)）。写真だけの図のタイトルは `Image (...)` にする。
 - 英語で書く（`setDefaultIntrpr` の LaTeX 表示のまま書ける）。`_` は LaTeX で下付き文字になるので使わない。
-- タイトル・軸ラベル・目盛り・凡例・カラーバーなど、図のすべての文字の Interpreter を必ず LaTeX にする（ユーザーの決定、2026-12-13。12/08 のスライドの作り直しで、Interpreter が LaTeX でない図が混ざっていた）。スクリプトの初めに `setDefaultIntrpr` を呼ぶか、`Interpreter="latex"` を指定する。例外は下の項にある `ginput` の指示だけである。
+- タイトル・軸ラベル・目盛り・凡例・カラーバーなど、図のすべての文字の Interpreter を必ず LaTeX にする（ユーザーの決定、2026-12-13。12/08 のスライドの作り直しで、Interpreter が LaTeX でない図が混ざっていた）。スクリプトの初めに `setDefaultIntrpr` を呼ぶか、`Interpreter="latex"` を指定する。
+  - `setDefaultIntrpr` はカラーバーの目盛りには効くが、カラーバーのラベルには効かない（MATLAB で確かめた、2026-12-13）。カラーバーのラベルには `c.Label.Interpreter = "latex";` を別に書く。例外は下の項にある `ginput` の指示だけである。
 - 線や点の色の説明はタイトルに書かず、凡例に書く。
 - `ginput` でクリックを促す間は、指示をタイトルに書いてよい（日本語可、`Interpreter="none"`）。保存する前に、上の形のタイトルに置き換える。
 
@@ -237,6 +238,7 @@ Claude（メインセッション・サブエージェントとも）が図を�
 | `waveform` | Waveform | 音声の振幅の時間波形 | `amp` |
 | `spectrum` | Spectrum | FFT の振幅スペクトル | `fft` |
 | `spectrogram` | Spectrogram | STFT のスペクトログラム | `stft` |
+| `waveformSpectrogram` | Waveform and spectrogram | 音声の波形とスペクトログラムを縦に並べ、時間軸をそろえた図 | |
 | `grooveShape` | Groove shape | 溝形状（x に対する溝底の y） | `shape` |
 | `grooveShapeDiff` | Groove shape difference | 2つの溝形状の差 | `diff` |
 | `grooveOnImage` | Groove on image | 写真に、溝底の点や追跡した溝を重ねた図 | `grooveTrack_img`、`grooveHist_img`、`overlay`、`grooveBtmOnImage` |
