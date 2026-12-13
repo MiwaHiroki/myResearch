@@ -8,7 +8,7 @@ function vocab = figureVocabulary()
 % 戻り値 vocab のフィールド（すべて string の列ベクトル）。"<N>" は1桁以上の数字を表す。
 %   types         種類の語
 %   conditions    条件の語。表の上からの順が、ファイル名に並べる順
-%   conditionCats conditions と同じ長さの分類（撮影範囲・画像・溝底の判定・溝底範囲の幅・抽出法・溝の選び方・ヒストグラムの設定・音源・周数）
+%   conditionCats conditions と同じ長さの分類（撮影範囲・画像・溝底の判定・溝底範囲の幅・抽出法・溝の選び方・追跡の設定・ヒストグラムの設定・音源・周数）
 %   parts         部分の語。並べる順
 %   displays      表示の語
 %   forbidden     使わない語
@@ -24,6 +24,7 @@ function vocab = figureVocabulary()
         "grooveOnImage"
         "grooveOnDarkness3d"
         "grooveHistogram"
+        "peakOffset"
         "pointCloud"
         "darknessProfile"
         "darkness3d"
@@ -47,6 +48,7 @@ function vocab = figureVocabulary()
         "溝の選び方", "manual"
         "溝の選び方", "track"
         "溝の選び方", "hist"
+        "追跡の設定", "tol<N>"
         "ヒストグラムの設定", "binW<N>"
         "ヒストグラムの設定", "peakTh<N>"
         "音源",       "stylus"
