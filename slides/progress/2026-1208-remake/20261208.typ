@@ -8,6 +8,30 @@
 #import "../../template/progress.typ": *
 #show: progress-slides
 
+// タイトルの文字の大きさ：テンプレートの既定（title-size）から1ptずつ小さくし、
+// タイトル（title-pre-note・title-note を含む）が初めて1行に入った大きさを使う（ユーザーの指示、2026-12-14）。
+// テンプレートは共有なので変えず、このファイルの中で slide を定義し直す（ほかはテンプレートと同じ）。
+#let _title-width = 671pt - 6.8pt
+#let slide(title: none, title-note: none, title-pre-note: none, copied-from: none, hidden: false, body) = {
+  pagebreak(weak: true)
+  if hidden { _hidden-background }
+  if title != none {
+    let title-line(s) = {
+      if title-pre-note != none { text(size: s, weight: "regular", title-pre-note) }
+      text(size: s, weight: "bold", stroke: title-stroke + black, title)
+      if title-note != none { text(size: s, weight: "regular", [ #title-note]) }
+    }
+    at(24.5pt, 20pt, box(width: 671pt, height: 48.5pt, inset: (left: 6.8pt), align(left + horizon, context {
+      let s = title-size
+      while s > 12pt and measure(box(title-line(s))).width > _title-width { s -= 1pt }
+      title-line(s)
+    })))
+    at(24.6pt, 75pt, line(length: 670.8pt, stroke: thin + rule-color))
+  }
+  if copied-from != none { _copy-label(copied-from) }
+  body
+}
+
 #title-slide(date: "2026/12/08")
 
 // p2：11/17 のスライドの最後の1枚をコピーし、項目を進み具合で分けた
@@ -241,7 +265,7 @@
 ]
 
 // p19
-#slide(title: [#text(size: 24pt)[幅の上限の変更で除けない溝底の位置の局所的な変位の例]])[
+#slide(title: [幅の上限の変更で除けない溝底の位置の局所的な変位の例])[
   左：#cl(fig-azure)[変更前]と#cl(fig-orange)[変更後]に選択された溝底点（5周分の4本目） \
   右：音声の波形の一部
 
@@ -332,7 +356,7 @@
 ]
 
 // p27
-#slide(title: [幅の上限8pxと4pxでの補間した点の比較], title-note: [(前頁の該当部分)])[
+#slide(title: [幅の上限8px/4pxでの補間した点の比較], title-note: [(前頁の該当部分)])[
   左：90周目、右：92周目（それぞれ幅の上限8pxと4px） \
   #note[#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]のひし形は幅5\~8pxの溝底範囲]
 
