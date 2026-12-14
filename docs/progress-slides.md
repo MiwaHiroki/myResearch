@@ -295,7 +295,7 @@ Typst で作った回のスライドは、その回の `.typ` から `#slide(...
 
 | 変えたいこと | 直す所 |
 |---|---|
-| タイトルの文字の大きさ・太さ | `title-size`、`title-stroke` |
+| タイトルの文字の大きさ・太さ | `title-size`（既定の大きさ）、`title-min-size`（文字を自動で小さくするときの下限）、`title-stroke` |
 | 小見出しの文字の大きさ | `subhead-size` |
 | 本文、箇条書きの2段目・補足の文字の大きさ | `body-size`、`sub-size` |
 | 段落の間、段落の中の行の送り | `para-gap`、`line-gap` |
