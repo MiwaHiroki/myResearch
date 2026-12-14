@@ -26,7 +26,8 @@
 #let hidden-fill = rgb("#D9D9D9") // 非表示のスライドの背景（発表では飛ばすスライド）
 
 // ───────── 文字の大きさ ─────────
-#let title-size = 28pt
+#let title-size = 28pt // タイトルの文字の既定の大きさ。1行に収まらないときは slide が 1pt ずつ小さくする
+#let title-min-size = 12pt // slide が文字を小さくするときの下限
 #let body-size = 20pt
 #let sub-size = 16pt // 箇条書きの2段目、補足の行
 #let caption-size = 10pt
@@ -425,7 +426,9 @@
 
 // タイトルと本文（タイトルのみのスライドも、本文を書かずにこれを使う）。
 // title-note はタイトルの後ろに細い字で添える文字（「(1周分)」など）。
-// title-pre-note はタイトルの前に、title-note と同じ細い字で書く文字（「（参考）」）。
+// title-pre-note はタイトルの前に、title-note と同じ細い字で書く文字（「(参考)」）。
+// タイトルの文字の大きさは title-size から 1pt ずつ小さくしていき、title-pre-note・title-note を含めた
+// タイトルが初めて1行に収まった大きさにする（docs/rules/slides.md の「スライドの種類」。ユーザーの決定、2026-12-14）。
 // copied-from に "MM/DD" を渡すと、右上に赤字で「MM/DDのスライド」と書く
 // （Typst で作った過去のスライドを、ソースごとコピーしたとき）。
 // hidden: true にすると、背景を灰色にする（非表示のスライド）。Typst には非表示の設定が無いので、
@@ -436,10 +439,16 @@
   pagebreak(weak: true)
   if hidden { _hidden-background }
   if title != none {
-    at(24.5pt, 20pt, box(width: 671pt, height: 48.5pt, inset: (left: 6.8pt), align(left + horizon, {
-      if title-pre-note != none { text(size: title-size, weight: "regular", title-pre-note) }
-      text(size: title-size, weight: "bold", stroke: title-stroke + black, title)
-      if title-note != none { text(size: title-size, weight: "regular", [ #title-note]) }
+    let title-line(s) = {
+      if title-pre-note != none { text(size: s, weight: "regular", title-pre-note) }
+      text(size: s, weight: "bold", stroke: title-stroke + black, title)
+      if title-note != none { text(size: s, weight: "regular", [ #title-note]) }
+    }
+    at(24.5pt, 20pt, box(width: 671pt, height: 48.5pt, inset: (left: 6.8pt), align(left + horizon, context {
+      // 枠の幅 671pt から左の余白 6.8pt を引いた幅に収まるまで、文字を 1pt ずつ小さくする
+      let s = title-size
+      while s > title-min-size and measure(box(title-line(s))).width > 671pt - 6.8pt { s -= 1pt }
+      title-line(s)
     })))
     at(24.6pt, 75pt, line(length: 670.8pt, stroke: thin + rule-color))
   }
