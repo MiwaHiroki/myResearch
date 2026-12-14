@@ -19,6 +19,7 @@ function vocab = figureVocabulary()
         "waveform"
         "spectrum"
         "spectrogram"
+        "waveformSpectrogram"
         "grooveShape"
         "grooveShapeDiff"
         "grooveOnImage"
