@@ -346,18 +346,22 @@
 // p26
 #slide(title: [まばらに補間した点がある区間の例])[
   #side-text[
-    図：11周分で選択された溝底点と \ 　　補間した点（写真5の区間3）
+    図：11周分で選択された溝底点と \ 　　補間した点（写真5の区間3） \
+    #note[色付きの枠：次頁で見る部分]
 
     87周目の近くでも \ 補間した点がまばらにある \
     →幅の上限4pxによる？ (cf. 次頁)
   ]
   // ユーザー未確認
-  #fig-at(..cell-side(), image("figures/grooveOnImage_wideImg_origD_inclBound_centroid_hist_11cyc_img5_seg3_grooveNo82-92.png"))
+  // 枠は次頁の左右の図の範囲（左：x=1125〜1185・y=2688〜2752、右：x=798.5〜855・y=2668〜2732）。
+  // 図の軸の範囲（x=798.5〜1199.5、y=2612.5〜2986.5）と PNG の軸の位置（横 139〜988 px、縦 199〜991 px、画像 993×1094 px）から割合に直した
+  #fig-at(..cell-side(), image("figures/grooveOnImage_wideImg_origD_inclBound_centroid_hist_11cyc_img5_seg3_grooveNo82-92.png"),
+    marks: (mark-rect(0.836, 0.328, 0.128, 0.124, color: fig-magenta), mark-rect(0.140, 0.289, 0.120, 0.124, color: fig-azure)))
 ]
 
 // p27
 #slide(title: [幅の上限8px/4pxでの補間した点の比較], title-note: [(前頁の該当部分)])[
-  左：90周目、右：92周目（それぞれ幅の上限8pxと4px） \
+  左：#cl(fig-magenta)[90周目]、右：#cl(fig-azure)[92周目]（それぞれ幅の上限8pxと4px） \
   #note[#cl(fig-red)[始め]・#cl(fig-yellow)[終わり]のひし形は幅5\~8pxの溝底範囲]
 
   補間の一部は幅の上限4pxによる↔92周目の補間は8pxでも残る \
@@ -441,10 +445,10 @@
     右：そのy座標のヒストグラム \
     #note[写真4の62\~112周目 \ （87周目の外側/内側25周ずつ） \ 色付きの点：次頁で見る溝]
 
-    #cl(fig-gold)[帯の範囲外]の点は、 \ 外側の溝で写真の左端に多い \
+    #cl(rgb("#FF8C0D"))[帯の範囲外]の点は、 \ 外側の溝で写真の左端に多い \
     →溝の位置が山の中心から \ ずれる？ (cf. 次頁)
   ]
-  // ユーザー未確認（2026-12-13 に62〜112周目の51周分にし、度数を対数の軸にして作り直した版）
+  // ユーザー未確認（2026-12-14 に帯の範囲外の色を案Bの橙 [1 0.55 0.05] にし、凡例の点を大きくした版）
   #fig-at(..cell-side(left: 290pt), image("figures/grooveHistogram_wideImg_origD_inclBound_centroid_hist_img4.png"))
 ]
 

@@ -45,15 +45,16 @@ FIG_SIZE = [16 10];                    % [cm]
 MARKER_SIZE = 2;                       % 点の大きさ（plot の MarkerSize [pt]。約70万点なので小さくする）
 LINE_WIDTH_AUX = 0.5;                  % 補助の線（山の高さのしきい値）の太さ [pt]
 LEGEND_LOCATION = "northeast";
-% 色：白い背景では cyan が見えにくいので、cyan を暗くした青緑にした。帯の外の点は、青緑との明度の差がはっきりする金（黄寄りの橙）にした（2026-12-13、ユーザーの選択）。
+% 色：白い背景では cyan が見えにくいので、cyan を暗くした青緑にした。帯の外の点は橙にした（2026-12-13 に金を選んだが、2026-12-14 にユーザーが見にくいとして案Bの橙に代えた）。
 % 「白い背景の図」の色の表に、溝底点の色は無いので、この issue の素材で決める。
 COLOR_POINT = [0 0.55 0.65];
-COLOR_OUT = [1 0.75 0];
+COLOR_OUT = [1 0.55 0.05];
 COLOR_AUX = [0.4 0.4 0.4];
 COLORS_MARK = struct("g62", [0 0.25 0.65], "g67", [0.4 0.6 0.95], "g87", [0 0.65 0], ...
     "g107", [0.9 0.5 0.7], "g112", [0.6 0 0.4]);   % 素材 M5（wideImageBandOffset.m）と同じ色（87周目は緑、外側は青系、内側は赤紫系）
 HIST_LINE_WIDTH = 0.5;                 % ヒストグラムの輪郭の太さ [pt]（1 px 幅のビンが細く消えないように、棒の色と同じ色の線を付ける）
 MARK_SIZE = 4;                         % 山の頭の点の大きさ（plot の MarkerSize [pt]）
+LEGEND_POINT_SIZE = 3;                 % 凡例の inside band・outside band の点の大きさ（plot の MarkerSize [pt]。溝の点 MARK_SIZE より小さくする）
 OVERWRITE = true;
 
 THEME = "multiGroove";
@@ -119,15 +120,18 @@ fig.Visible = "off";
 tl = tiledlayout(fig, 1, 5, Padding="compact", TileSpacing="compact");
 axL = nexttile(tl, [1 4]);
 hold(axL, "on");
-hIn = plot(axL, pks(~isOut & inY,1), yCor(~isOut & inY), ".", Color=COLOR_POINT, MarkerSize=MARKER_SIZE);
-hOut = plot(axL, pks(isOut & inY,1), yCor(isOut & inY), ".", Color=COLOR_OUT, MarkerSize=MARKER_SIZE);
+plot(axL, pks(~isOut & inY,1), yCor(~isOut & inY), ".", Color=COLOR_POINT, MarkerSize=MARKER_SIZE);
+plot(axL, pks(isOut & inY,1), yCor(isOut & inY), ".", Color=COLOR_OUT, MarkerSize=MARKER_SIZE);
 % 凡例用（山の頭の点と同じ色・形の点。右の図の点は、左の図の凡例には使えないので、左の図に見えない点を置く）
 hMarkLegend = gobjects(1, numel(MARK_GROOVES));
 for k = 1:numel(MARK_GROOVES)
     hMarkLegend(k) = plot(axL, NaN, NaN, "o", Color=COLORS_MARK.("g" + MARK_GROOVES(k)), ...
         MarkerFaceColor=COLORS_MARK.("g" + MARK_GROOVES(k)), MarkerSize=MARK_SIZE);
 end
-hThLegend = plot(axL, NaN, NaN, "-", Color=COLOR_AUX, LineWidth=LINE_WIDTH_AUX);   % 右の図の山の高さのしきい値の線（凡例用）
+hThLegend = plot(axL, NaN, NaN, "-", Color=COLOR_AUX, LineWidth=LINE_WIDTH_AUX);
+% 凡例用（溝底点は MARKER_SIZE が小さく凡例で見えにくいので、大きい点を別に置く）
+hInLegend = plot(axL, NaN, NaN, "o", Color=COLOR_POINT, MarkerFaceColor=COLOR_POINT, MarkerSize=LEGEND_POINT_SIZE);
+hOutLegend = plot(axL, NaN, NaN, "o", Color=COLOR_OUT, MarkerFaceColor=COLOR_OUT, MarkerSize=LEGEND_POINT_SIZE);   % 右の図の山の高さのしきい値の線（凡例用）
 hold(axL, "off");
 axL.YDir = "reverse";   % 写真と同じく、y が大きい（外側）を下にする
 xlim(axL, [1 n]);
@@ -140,7 +144,7 @@ names = "groove " + MARK_GROOVES + " (" + abs(MARK_GROOVES - FIRST_GROOVE_NO) + 
 isInnerM = MARK_GROOVES > FIRST_GROOVE_NO;
 names(isInnerM) = "groove " + MARK_GROOVES(isInnerM) + " (" + (MARK_GROOVES(isInnerM) - FIRST_GROOVE_NO) + " inner)";
 names(MARK_GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
-lgd = legend(axL, [hIn hOut hThLegend hMarkLegend], ["inside band ($\pm$" + BAND_TOL + " px)", "outside band", "peak threshold", names], ...
+lgd = legend(axL, [hInLegend hOutLegend hThLegend hMarkLegend], ["inside band ($\pm$" + BAND_TOL + " px)", "outside band", "peak threshold", names], ...
     Location=LEGEND_LOCATION, NumColumns=2);
 lgd.ItemHitFcn = @togglevisibility;
 axR = nexttile(tl);
