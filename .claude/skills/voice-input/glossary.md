@@ -41,6 +41,8 @@
 | `dResample` | ディーリサンプル | |
 | cycleResult | サイクルリザルト | |
 | worktree | ワークツリー | |
+| 子セッション | こせっしょん | コセッション |
+| issue 1つ | いしゅーひとつ | 一種一つ |
 | issue | イシュー | 一周、イシュ |
 | MATLAB | マトラボ | |
 | Typst | タイプスト | |
@@ -50,6 +52,10 @@
 | figure | フィギュア | |
 | master | マスター | |
 | remote | リモート | |
+| VS Code | ブイエスコード | VS コード |
+| `docs/` | ドックス | |
+| `follow-ups.md`・follow-up | フォローアップス、フォローアップ | |
+| `runInfo.json` | ランインフォ | LAN インフォ |
 
 ## 拡張子
 
