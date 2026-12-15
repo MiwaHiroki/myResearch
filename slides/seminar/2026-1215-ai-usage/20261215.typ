@@ -11,8 +11,10 @@
 //   p6  docs/rules/wording.md
 //   p7  docs/hooks.md、.claude/hooks/guard.ps1（hook D の文）
 //   p9  docs/issues/closed/25-groove-tracking/retrospective.md
-//   p11 docs/progress/2026-1208_1223.md
-//   p12 figures/1208_p7.png（slides/progress/2026-1208/20261208.typ の7ページ目を PNG にしたもの）
+//   p12 docs/progress/2026-1208_1223.md
+//   p13 figures/1208_p7.png（slides/progress/2026-1208/20261208.typ の7ページ目を PNG にしたもの）
+//   p14, p15 docs/progress-slides.md、.claude/skills/progress-material/SKILL.md、docs/issues/40-multi-groove-wide-image/progress-material.md
+//   付録 docs/hooks.md、docs/rules/、.claude/agents/
 
 #import "../../template/progress.typ": *
 #show: progress-slides
@@ -61,14 +63,10 @@
 // ───────── p1 表紙 ─────────
 
 #blank-slide[
-  #at(24.5pt, 70pt, box(width: 671pt, align(center, text(size: 40pt, weight: "bold", stroke: title-stroke + black)[
+  #at(24.5pt, 110pt, box(width: 671pt, align(center, text(size: 40pt, weight: "bold", stroke: title-stroke + black)[
     Claude Code を研究に使う仕組み
   ])))
-  #at(24.5pt, 145pt, box(width: 671pt, align(center, text(size: 20pt)[
-    調べればすぐにできることは省き、\
-    自分で作った仕組みとその理由を紹介する
-  ])))
-  #at(24.5pt, 260pt, box(width: 671pt, align(center, text(size: cover-info-size)[
+  #at(24.5pt, 230pt, box(width: 671pt, align(center, text(size: cover-info-size)[
     2026/12/15 \
     三輪尋希
   ])))
@@ -86,7 +84,7 @@
     [同じ指摘を何度もする], [指摘を決まりのファイルにためる], [p4\~p7],
     [品質を確かめきれない], [段階と担当に分け、人が確かめる], [p8, p9],
     [並行した作業が衝突する], [台帳とロック], [p10],
-    [進捗報告の準備に時間がかかる], [進捗ログとスライドの自動作成], [p11, p12],
+    [進捗報告の準備に時間がかかる], [進捗ログとスライドの自動作成], [p12\~p15],
   ))
 ]
 
@@ -247,7 +245,7 @@
     #note[計画担当が実データで案を試し、参考にしたコードの欠点を実装の前に見つけた]
 ]
 
-// ───────── p10 ─────────
+// ───────── p10（p11 は非表示の詳細） ─────────
 
 #slide(title: [worktree で複数のセッションを並行させる])[
   #cols(
@@ -321,7 +319,7 @@
   )
 ]
 
-// ───────── p11 ─────────
+// ───────── p12 ─────────
 
 #slide(title: [毎日の進捗ログを自動で書く])[
   - 毎日3時の定期タスクが全ブランチのコミットを読んで進捗ログに追記する \
@@ -338,7 +336,7 @@
   - 進捗報告のスライドを作るときの材料になる
 ]
 
-// ───────── p12 ─────────
+// ───────── p13 ─────────
 
 #slide(title: [進捗報告のスライドを Typst で作らせる])[
   #align(center, flow(
@@ -351,7 +349,8 @@
   #v(4pt)
   #side-text(left: 400pt)[
     - 材料は進捗ログと \
-      issue ごとにためた図
+      issue の作業中にためた素材 \
+      #note[次の2枚]
     - このスライドも \
       同じ流れで作った
     #v(4pt)
@@ -361,7 +360,56 @@
     marks: (mark-rect(0, 0, 1, 1, color: rgb("#999999")),))
 ]
 
-// ───────── p13 ─────────
+// ───────── p14 ─────────
+
+#slide(title: [進捗報告のスライドの材料])[
+  - slide-writer は次の材料を読んで全体像を書く
+  #v(2pt)
+  #text(size: sub-size, tbl(
+    columns: (170pt, 215pt, 270pt),
+    align: (left, left, left),
+    header: ([材料], [置き場所], [わかること]),
+    [進捗ログ], [`docs/progress/`], [期間中に何をしたか（全ブランチ）],
+    [issue の受け渡しファイル], [`docs/issues/<番号>-<名前>/`], [案の比較（`plan.md`）\ 評価の結果と合否（`eval-report`）\ 残った課題（`follow-ups.md`）],
+    [進捗報告の素材], [同じフォルダの \ `progress-material.md`], [図・表と、それぞれが示すこと],
+    [進捗報告用の図], [`results/figures/progress/`], [語彙表の語で名前を付けた図],
+    [前回の ToDo], [前回のスライドの最後], [2枚目に写して進み具合で分ける],
+  ))
+  #v(2pt)
+  - 研究に関係しない作業（ルールの整備など）は、私が指定しない限り載せない
+]
+
+// ───────── p15 ─────────
+
+#slide(title: [進捗報告の素材は issue の作業中にためる])[
+  - 作業の区切りで図の候補を出させ、選んだ図だけを作らせる \
+    #note[←終わってから思い出して作るより、内容をよく分かっているときに作るほうが確か]
+  #v(4pt)
+  #align(center, flow(
+    node[区切り \ #note[計画の承認、\ 評価の合否の確認]],
+    node[main が \ 図の候補を出す],
+    node(fill: c-human)[私が選ぶ],
+    node[illustrator が \ MATLAB で作る],
+    node(fill: c-rule)[素材ファイルに \ 図と説明を書く],
+  ))
+  #v(4pt)
+  #cols(
+    [
+      - 候補の型を決めておく
+        - 計画の承認：症状の例、原因の仕組み、採らなかった案との比べ
+        - 評価の確認：直す前と後、数値の表、限界の例（必ず1つ）
+    ],
+    [
+      素材ファイルの1項目（\#40）
+      #excerpt[
+        *M1* 広い範囲の画像で11・21・31周分の溝を取り出したときの、補間した点の少ない所と多い所 \
+        ＋図の説明、数値の表、気づいた点
+      ]
+    ],
+  )
+]
+
+// ───────── p16 ─────────
 
 #slide(title: [うまくいっていないこと])[
   - 決まりが増えて長くなる \
@@ -371,14 +419,81 @@
   - 仕組みを整える時間の分だけ研究の時間が減る
 ]
 
-// ───────── p14 ─────────
 
-#slide(title: [まとめ：私が Claude Code を使うときにしていること])[
-  #set enum(numbering: "(1)")
-  + 指摘をファイルに書かせ、決まりとして育てる
-  + 機械で確かめられる決まりは hooks で守らせる
-  + 作業を段階に分け、どこで人が確かめるかを決めておく
-  #v(10pt)
-  - 中でも効果が大きいと感じているのは(1)
-  - 仕組みのファイルはこのリポジトリにあり、見せられる
+// ───────── 付録 ─────────
+// 一覧は 2026-12-15 の master（docs/hooks.md、docs/rules/、.claude/agents/）による。
+
+// tbl は文字を sub-size にするので、表の中の文字の大きさは show で変える。
+#let hook-tbl(..rows) = {
+  show table: set text(size: 13pt)
+  tbl(
+  columns: (42pt, 214pt, 64pt),
+  align: (center, left, left),
+  header: ([記号], [対象], [動き]),
+  ..rows,
+  )
+}
+
+#slide(title: [hooks の一覧], title-pre-note: [(付録)])[
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 16pt,
+    hook-tbl(
+      [A], [生データの既存のファイルの変更・削除], [止める],
+      [B], [force-push・rebase・PR のマージ], [止める],
+      [B], [`reset --hard`、指示の無い push], [確認],
+      [D], [作業ブランチでの進捗ログの変更], [止める],
+      [E], [コミットの前にブランチ名を示す], [知らせる],
+      [F], [本文（理由）の無いコミット], [止める],
+      [G], [台帳に未登録の作業セッション], [知らせる],
+      [H], [`archive/` の中のファイルの変更], [確認],
+    ),
+    hook-tbl(
+      [I], [スクリプトの `date` に実際の日付], [止める],
+      [J], [`.m` を変えた後の `checkcode`], [知らせる],
+      [K], [日本語の本文を `--body` で渡す], [止める],
+      [L], [サブエージェントのコミット], [止める],
+      [M], [共有ファイルのコマンドでの書き換え], [知らせる],
+      [―], [ロックの無い共有ファイルの編集], [止める],
+      [―], [worktree に `data/` と設定を用意], [自動],
+    ),
+  )
+  #v(4pt)
+  #note[止める：実行させずに理由を返す。確認：ユーザーに尋ねる。知らせる：止めずに Claude に文を渡す \
+  F と worktree の用意は git の hook、ほかは Claude Code の hook。C・N は採らなかった案の欠番]
+]
+
+#slide(title: [決まり（docs/rules/）の一覧], title-pre-note: [(付録)])[
+  #text(size: 14pt, tbl(
+    columns: (150pt, 440pt, 60pt),
+    align: (left, left, right),
+    header: ([ファイル], [内容], [行数]),
+    [`coding.md`], [プログラムの書き方（命名・構造・引数・コメント・テスト）], [79],
+    [`data.md`], [生データの扱い、MATLAB の実行], [50],
+    [`communication.md`], [ユーザーへの質問の仕方、受け渡しファイル、報告の書き方], [68],
+    [`evaluation.md`], [手法の評価の方法（溝形状の比べ方、正解の考え方、合格基準）], [49],
+    [`explanation.md`], [結果の説明の仕方（図のつながりの順、手法の比べ方）], [99],
+    [`figures.md`], [図の置き場所・ファイル名・タイトル・凡例・大きさ（語彙表）], [359],
+    [`slides.md`], [進捗報告のスライドの中身（論点、説明の順、文言、表と図）], [360],
+    [`writing.md`], [文章の書き方（毎回読み込む）], [89],
+    [`wording.md`], [言い換え表（不自然だと指摘された語と直し方）], [66],
+  ))
+  #note[CLAUDE.md から各ファイルへリンクし、作業の種類に応じて読ませる]
+]
+
+#slide(title: [サブエージェントの一覧], title-pre-note: [(付録)])[
+  #text(size: 12pt, tbl(
+    columns: (135pt, 270pt, 255pt),
+    align: (left, left, left),
+    header: ([名前], [担当], [書いてはいけないもの]),
+    [planner], [計画（案を比べた `plan.md`）], [コード（`src/`・`scripts/`・`test/`）],
+    [evaluator], [評価基準と受け入れテスト、合否の判定], [`src/`、実装担当が書いたファイル],
+    [implementer], [実装と実装の報告、不合格のときの直し], [受け入れテスト、評価基準],
+    [summarizer], [issue の「解決のまとめ」], [「解決のまとめ」の節以外],
+    [illustrator], [進捗報告の素材の図], [既存のコード、生データ],
+    [slide-writer], [スライドの全体像、`.typ` と PDF], [決まり・skill・テンプレート],
+    [proofreader], [日本語の推敲], [指定外のファイル、内容・数値・構成],
+    [matlab-refactor], [名前・構造の変更をコード全体にそろえる], [アルゴリズムの変更],
+  ))
+  #note[どのサブエージェントもコミットしない（hook L）。コミットは main がまとめて行う]
 ]
