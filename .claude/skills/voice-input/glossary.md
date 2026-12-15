@@ -50,6 +50,10 @@
 | figure | フィギュア | |
 | master | マスター | |
 | remote | リモート | |
+| VS Code | ブイエスコード | VS コード |
+| `docs/` | ドックス | |
+| `follow-ups.md`・follow-up | フォローアップス、フォローアップ | |
+| `runInfo.json` | ランインフォ | LAN インフォ |
 
 ## 拡張子
 
