@@ -14,6 +14,7 @@
 % 前提：Research.prj を開いていること。worktree で実行するときは、data/・results/ はメインのチェックアウトを読む。
 % 2026/12/13作成（issue #40）
 % 2026/12/13（2回目）ユーザーの依頼（12/08 のスライドの作り直し）で、暗い・明るいが分かるようにカラーバー（範囲 [0 1]）を付けた。OVERWRITE=true で作り直した
+% 2026/12/15 ユーザーの決定で、溝底点がある列（found）だけで平均するようにした。grooveMetrics.csv との照合は、すべての列で求めた差で行う
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -73,20 +74,25 @@ fprintf("溝底から %d〜%d px の暗度の平均の差（上側 − 下側）
 for iG = 1:numel(GROOVES)
     m = find(p.grooveNo == GROOVES(iG));
     y0 = round(p.yAbs(:,m));
+    % 溝底点がある列だけで平均する（2026-12-15、ユーザーの決定）。補間した列では経路が実際の溝から
+    % 外れることがあり（溝47の x=1〜966）、すべての列で平均すると上側と下側の差が大きく見えるため
+    f = p.found(1:size(D,2), m);
     for k = 1:numel(dy)
-        profile(iG,k) = meanAt(D, x, y0, dy(k), size(D,1));
+        profile(iG,k) = meanAt(D, x(f), y0(f), dy(k), size(D,1));
     end
-    diffD = meanAt(D, x, y0, -FLANK(2):-FLANK(1), size(D,1)) - meanAt(D, x, y0, FLANK(1):FLANK(2), size(D,1));
+    diffD = meanAt(D, x(f), y0(f), -FLANK(2):-FLANK(1), size(D,1)) - meanAt(D, x(f), y0(f), FLANK(1):FLANK(2), size(D,1));
+    % grooveMetrics.csv（画素値の差）は、補間した列も含むすべての列で求めた値なので、すべての列の差と照合する
+    diffAll = meanAt(D, x, y0, -FLANK(2):-FLANK(1), size(D,1)) - meanAt(D, x, y0, FLANK(1):FLANK(2), size(D,1));
     csv = metrics.upperMinusLower(metrics.photo == PHOTO & metrics.grooveNo == GROOVES(iG));
-    if abs(diffD + csv/255) > 1e-9
-        error("wideImageDarknessProfile:csvMismatch", "溝 %d の差が、grooveMetrics.csv（画素値の差）と合いません。", GROOVES(iG));
+    if abs(diffAll + csv/255) > 1e-9
+        error("wideImageDarknessProfile:csvMismatch", "溝 %d のすべての列の差が、grooveMetrics.csv（画素値の差）と合いません。", GROOVES(iG));
     end
-    fprintf("  溝 %3d（87周目から %+3d 本）：写真%d の暗度の差 %+.3f（画素値の差 %+.1f と −1/255 倍で一致）\n", GROOVES(iG), ...
-        GROOVES(iG) - FIRST_GROOVE_NO, PHOTO, diffD, csv);
+    fprintf("  溝 %3d（87周目から %+3d 本）：補間した列 %.1f%%、暗度の差 %+.3f（溝底点がある列）、%+.3f（すべての列。grooveMetrics.csv と一致）\n", ...
+        GROOVES(iG), GROOVES(iG) - FIRST_GROOVE_NO, 100*mean(~f), diffD, diffAll);
     fprintf("      上側の谷 %.3f、下側の谷 %.3f、溝底 %.3f、距離 11 px 以上の平均 %.3f\n", min(profile(iG,dy<0)), ...
         min(profile(iG,dy>0)), profile(iG,dy==0), mean(profile(iG,abs(dy)>=11)));
 end
-fprintf("8枚の写真の中央値（暗度の差。grooveMetrics.csv の −1/255 倍）\n");
+fprintf("8枚の写真の中央値（暗度の差。grooveMetrics.csv の −1/255 倍。補間した列を含む）\n");
 for off = [-40 -20 0 20 40]
     v = -metrics.upperMinusLower(metrics.offset == off) / 255;
     fprintf("  ずれ %+3d：写真 %d 枚、中央値 %+.3f\n", off, numel(v), median(v));
@@ -109,7 +115,7 @@ ax.Toolbar.Visible = "off";
 xlim(ax, dy([1 end]));
 ylim(ax, Y_LIM);
 xlabel(ax, "$y$ relative to groove bottom [px]");
-ylabel(ax, "Darkness $D$ (mean along groove)");
+ylabel(ax, "Darkness $D$ (mean over found columns)");
 names = "groove " + GROOVES + " (" + abs(GROOVES - FIRST_GROOVE_NO) + " outer)";
 isInner = GROOVES > FIRST_GROOVE_NO;
 names(isInner) = "groove " + GROOVES(isInner) + " (" + (GROOVES(isInner) - FIRST_GROOVE_NO) + " inner)";

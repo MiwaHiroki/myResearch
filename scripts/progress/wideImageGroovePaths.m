@@ -8,6 +8,7 @@
 %
 % 前提：Research.prj を開いていること。worktree で実行するときは、data/・results/ はメインのチェックアウトを読む。
 % 2026/12/13作成（issue #40）
+% 2026/12/15 ユーザーの決定で、補間した区間（found が false の列）を点線にした
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -25,6 +26,7 @@ L_MASK = 20;
 DOWN = 4;
 FIG_WIDTH = 9;
 LINE_WIDTH = 1;
+LINE_WIDTH_INTERP = 1.5;                % 補間した区間の点線の太さ [pt]（点線は細いと写真の上で見えないので、実線より太くする）
 LEGEND_LOCATION = "northeast";
 COLORS = struct("g47", [0 0.25 0.65], "g67", [0.4 0.6 0.95], "g87", [0 0.65 0], ...
     "g107", [0.9 0.5 0.7], "g127", [0.6 0 0.4]);   % 暗度の図（wideImageDarknessProfile.m）と同じ
@@ -64,9 +66,18 @@ hold(ax, "on");
 hL = gobjects(1, numel(GROOVES));
 for iG = 1:numel(GROOVES)
     m = find(p.grooveNo == GROOVES(iG));
-    hL(iG) = plot(ax, p.xQuery, p.yAbs(:,m), "-", Color=COLORS.("g" + GROOVES(iG)), LineWidth=LINE_WIDTH);
-    fprintf("溝 %d：y の平均 %.0f px\n", GROOVES(iG), mean(p.yAbs(:,m)));
+    % 溝底点がある列は実線、補間した列は点線で描く（2026-12-15、ユーザーの決定。溝47の x=1〜966 の補間した経路は溝から外れる）。
+    % 点線は、補間した区間の両端の溝底点の列まで描き、実線とつなげる
+    f = p.found(:,m);
+    yFound = p.yAbs(:,m); yFound(~f) = NaN;
+    isInterpSeg = ~f | [~f(2:end); false] | [false; ~f(1:end-1)];
+    yInterp = p.yAbs(:,m); yInterp(~isInterpSeg) = NaN;
+    col = COLORS.("g" + GROOVES(iG));
+    hL(iG) = plot(ax, p.xQuery, yFound, "-", Color=col, LineWidth=LINE_WIDTH);
+    plot(ax, p.xQuery, yInterp, ":", Color=col, LineWidth=LINE_WIDTH_INTERP);
+    fprintf("溝 %d：y の平均 %.0f px、補間した列 %.1f%%\n", GROOVES(iG), mean(p.yAbs(:,m)), 100*mean(~f));
 end
+hInterpLegend = plot(ax, NaN, NaN, ":", Color="white", LineWidth=LINE_WIDTH_INTERP);   % 凡例用（補間した区間）
 hold(ax, "off");
 grid(ax, "off");
 xlabel(ax, "$x$ [px]");
@@ -75,7 +86,7 @@ names = "groove " + GROOVES + " (" + abs(GROOVES - FIRST_GROOVE_NO) + " outer)";
 isInner = GROOVES > FIRST_GROOVE_NO;
 names(isInner) = "groove " + GROOVES(isInner) + " (" + (GROOVES(isInner) - FIRST_GROOVE_NO) + " inner)";
 names(GROOVES == FIRST_GROOVE_NO) = "groove " + FIRST_GROOVE_NO + " (tracking)";
-lgd = legend(ax, hL, names, Location=LEGEND_LOCATION, FontSize=ax.FontSize*0.9);
+lgd = legend(ax, [hL hInterpLegend], [names, "interpolated"], Location=LEGEND_LOCATION, FontSize=ax.FontSize*0.9);
 lgd.Color = [0.2 0.2 0.2]; lgd.TextColor = "white"; lgd.EdgeColor = "white";   % 暗い写真の上で文字が読めるように、凡例の背景を暗くする
 % 図の幅が狭く、LaTeX の字は幅が広いので、3行に分ける
 title(tl, ["Groove on image (" + LABEL.wideImg + ", " + LABEL.origD + ",", ...
