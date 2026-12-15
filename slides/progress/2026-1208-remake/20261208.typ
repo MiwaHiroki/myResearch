@@ -509,7 +509,7 @@
   // 図のタイトルを切り出しで除いた
   #fig-at(31.3pt, 200pt, 429pt, 198pt, image("figures/darknessProfile_wideImg_origD_inclBound_centroid_hist_img4_grooveNo47-127.png"),
     crop: (0, 0.1, 1, 1))
-  // ユーザー未確認（2026-12-15 に補間した区間を点線にした版）
+  // ユーザー未確認（2026-12-15 に補間した区間を白の点線にした版）
   #fig-at(..cell-side(left: 470pt), image("figures/grooveOnImage_wideImg_origD_inclBound_centroid_hist_img4_grooveNo47-127.png"))
 ]
 

@@ -8,7 +8,7 @@
 %
 % 前提：Research.prj を開いていること。worktree で実行するときは、data/・results/ はメインのチェックアウトを読む。
 % 2026/12/13作成（issue #40）
-% 2026/12/15 ユーザーの決定で、補間した区間（found が false の列）を点線にした
+% 2026/12/15 ユーザーの決定で、補間した区間（found が false の列）を白の点線にした
 
 setDefaultIntrpr();
 proj = currentProject();
@@ -74,7 +74,7 @@ for iG = 1:numel(GROOVES)
     yInterp = p.yAbs(:,m); yInterp(~isInterpSeg) = NaN;
     col = COLORS.("g" + GROOVES(iG));
     hL(iG) = plot(ax, p.xQuery, yFound, "-", Color=col, LineWidth=LINE_WIDTH);
-    plot(ax, p.xQuery, yInterp, ":", Color=col, LineWidth=LINE_WIDTH_INTERP);
+    plot(ax, p.xQuery, yInterp, ":", Color="white", LineWidth=LINE_WIDTH_INTERP);   % 溝の色の点線は写真の上で見えにくいので白にする（2026-12-15、ユーザーの指示）
     fprintf("溝 %d：y の平均 %.0f px、補間した列 %.1f%%\n", GROOVES(iG), mean(p.yAbs(:,m)), 100*mean(~f));
 end
 hInterpLegend = plot(ax, NaN, NaN, ":", Color="white", LineWidth=LINE_WIDTH_INTERP);   % 凡例用（補間した区間）
