@@ -206,6 +206,19 @@ switch ($Command) {
     }
 
     'set-status' {
+        # merge-ready にするのは、作業をすべてコミットした後だけにする。
+        # コミットがフックに止められたのに、同じコマンドの続きで merge-ready になってしまうのを防ぐ。
+        if ($Status -eq 'merge-ready') {
+            $wtPath = Find-WorktreePath $Branch
+            if ($wtPath) {
+                $dirty = Invoke-Git $wtPath @('status', '--porcelain')
+                if ($dirty) {
+                    Write-Output "断りました: $Branch の worktree に未コミットの変更があるので、merge-ready にしません。コミットしてからやり直してください。"
+                    $dirty | ForEach-Object { Write-Output "      $_" }
+                    exit 3
+                }
+            }
+        }
         Invoke-WithLedgerLock {
             $ledger = Read-Ledger $mainRoot
             $s = $ledger.sessions | Where-Object { $_.branch -eq $Branch } | Select-Object -First 1
