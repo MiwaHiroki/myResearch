@@ -83,10 +83,10 @@ Agent: main
 
 ローカルの master にマージするときは、次のとおりにする。
 
-1. マージは、ユーザーに指示されたときだけ、master をチェックアウトしたメインのセッションが行う。
-2. `git merge --no-ff <ブランチ>` でマージし、マージコミットを残す。進捗ログに、ブランチ名付きで1行載るようにするためである。マージコミットの本文にも、何のための変更かを1行以上書く（ルール2）。
+1. マージはユーザーに指示されたときだけ行う。マージするのは、そのブランチで作業したセッションである。worktree の作業セッションは `coord merge` でマージする（[`parallel-sessions.md`](parallel-sessions.md) の「作業セッションの終わり方」）。master のセッションが自分で切った作業ブランチは、そのセッションがマージする（2026-12-16、ユーザーの指示）。
+2. `git merge --no-ff <ブランチ>` でマージし、マージコミットを残す。進捗ログに、ブランチ名付きで1行載るようにするためである。マージコミットの本文にも、何のための変更かを1行以上書く（ルール2）。`coord merge` も内部でこの形のマージを行う。
 3. マージの後、master の push はユーザーに尋ねてから行う。
-4. 並行作業中なら、`coord set-status -Branch <ブランチ> -Status merged` で台帳を更新する。
+4. 並行作業中なら、台帳の状態を merged にする。`coord merge` はこれを自動で行う。自分で `git merge` したときは `coord set-status -Branch <ブランチ> -Status merged` を実行する。
 
 ## worktreeでの並行作業
 
@@ -101,7 +101,7 @@ Agent: main
 - **ブランチ**: worktreeのブランチもClaude発の作業ブランチとして扱い、上記「作業ブランチの取り込み方」に従う。`master`はメインのチェックアウトが使っているため、worktree内で直接`master`にコミットはできない。worktreeで`master`をチェックアウトしない（進捗ログのタスクが、メインのチェックアウトを`master`に切り替えられなくなる。issue #27）。
 - **MATLAB**: MATLABはセッションごとに別々に起動する（2026-11-26に確かめた）。worktreeのセッションは、そのworktreeの`Research.prj`を開いて`scripts/`を実行してよい。ほかのセッションには影響しない。同じセッションのサブエージェントどうしは、1つのMATLABを共有する。詳しくは[`parallel-sessions.md`](parallel-sessions.md)の「MATLAB」。
 - **衝突を避けるルール**: 台帳への登録、共有ファイルのロック、マージの順番は[`parallel-sessions.md`](parallel-sessions.md)に従う。司令塔の手順はskill `coordinate-sessions`にある。
-- **後片付け**: 作業が終わったworktreeは、ブランチをマージ（またはPR化）してから`git worktree remove`で削除する。削除はユーザーの指示があってから行う。
+- **後片付け**: 作業が終わったworktreeは、ブランチをマージしてから消す。マージ・ブランチの削除・セッションのアーカイブは、作業セッション自身がユーザーの指示を受けて行う（[`parallel-sessions.md`](parallel-sessions.md)の「作業セッションの終わり方」）。セッションは自分の worktree のフォルダを消せないので、アーカイブの後に残ったフォルダは司令塔が`coord prune`で消す。
 
 ## プルリクエスト運用
 

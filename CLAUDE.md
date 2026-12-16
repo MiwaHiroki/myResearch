@@ -76,7 +76,8 @@ Claude（メインのセッションもサブエージェントも）は `docs/r
 - worktree の中では、`data/` と `experiments/` はメインのチェックアウトへのジャンクションで、中身を共有している。消したり上書きしたりしない。
 - 複数のセッションを worktree で並行して動かすときは [`docs/parallel-sessions.md`](docs/parallel-sessions.md) に従う。
   - 作業セッションは始めたらすぐ台帳に登録する。共有ファイルはロックを取ってから変える（取らずに編集するとフックが止める）。
-  - `master` のメインのセッションは、skill `start-work-session`（`/start-work-session`）で作業セッションを始め、skill `coordinate-sessions` で状況を確かめてマージを判断する。
+  - `master` のメインのセッション（司令塔）は、skill `start-work-session`（`/start-work-session`）で作業セッションを始め、skill `coordinate-sessions` で状況を確かめ、残った worktree を片付ける。
+  - マージ、ブランチの削除、セッションのアーカイブは、その作業をした作業セッションがユーザーの指示を受けて行う（`docs/parallel-sessions.md` の「作業セッションの終わり方」）。
   - MATLAB はセッションごとに別々に起動するので、並行して使ってよい。
 
 ## issue と段階的な開発
