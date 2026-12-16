@@ -11,9 +11,9 @@ Claude が判断した**優先度の高い順**に並べている（P1 が最優
 >
 > **2026-08-07 実施済み**: P3を選択肢**(A) 削除**で実施した。`MediaData`は`src/archive/`へ、その単体テストは`test/archive/`へ退避し、`src/`のデータクラスは継承関係を持たない独立した値クラスに統一した。これによりP4-2・P5-3も解消済み（各項目に反映済み）。
 >
-> **2026-08-07 実施済み**: P2を実施した。ただし採用した名前は提案の`GrooveCandidateSet`ではなく`GroovePointCloud`（併せて`showCandidates`→`showPoints`）。理由は本クラスが「溝底の点」を保持することを主張すべきであり、将来的に点群のクラスタリングメソッドを追加する計画があるため（MATLAB組み込みの`pointCloud`と`pcsegdist`が命名の前例）。詳細はCLAUDE.mdのArchitecture notesを参照。残るのはP4-1・P4-3の一部・P5-1/5-2。
+> **2026-08-07 実施済み**: P2を実施した。ただし採用した名前は提案の`GrooveCandidateSet`ではなく`GroovePointCloud`（併せて`showCandidates`→`showPoints`）。理由は本クラスが「溝底の点」を保持することを主張すべきであり、将来的に点群のクラスタリングメソッドを追加する計画があるため（MATLAB組み込みの`pointCloud`と`pcsegdist`が命名の前例）。今のクラス構成はREADME.mdの「`src/` の主なクラス・関数」を参照。残るのはP4-1・P4-3の一部・P5-1/5-2。
 >
-> 本ドキュメントが対象とするのは`src/`の5クラスの命名のみ。同時期に行った`fitGroove`（複数pksデータセット対応・`GrooveSelection`による自動選択・figure省略）のリファクタリングはクラス名の変更を伴わないため対象外。詳細はREADME.mdの「溝の選択（fitGroove）」およびCLAUDE.mdのArchitecture notesを参照。
+> 本ドキュメントが対象とするのは`src/`の5クラスの命名のみ。同時期に行った`fitGroove`（複数pksデータセット対応・`GrooveSelection`による自動選択・figure省略）のリファクタリングはクラス名の変更を伴わないため対象外。詳細はREADME.mdの「溝の選択（fitGroove）」を参照。
 >
 > **2026-08-18 実施済み**: P4-3の1行目（`rsmplTF`→`isResampled`）を実施した。提案表は`DarknessMap`のみを対象としていたが、`GroovePointCloud`も自身の`rsmplTF`プロパティを`DarknessMap`からのコピーとして保持しており（コンストラクタで`obj.rsmplTF = dValue.rsmplTF;`）、両クラスの受け渡し地点で名前が食い違うのを避けるため`GroovePointCloud`側も合わせて`isResampled`に改名した（P4-1で`width`/`height`を両クラス揃えて改名した前例を踏襲）。詳細はP4-3の節を参照。
 >
@@ -77,7 +77,7 @@ Claude が判断した**優先度の高い順**に並べている（P1 が最優
 - 抽出時の中間状態プロパティ `sIdxC` / `eIdxC` も併せて `GrooveExtractor` 側へ移す（`startIdxCells`/`endIdxCells`に改名。✅ 実施済み）。
 - 分離後の `DarknessMap` は「暗さマップの保持・変換（resample/interp）・表示」に責務を限定できる。
 
-> 影響範囲が大きいため、1-1（改名のみ）と1-2（責務分離）は別コミットに分けることを推奨していたが、実施時は影響箇所（`scripts/`・テスト・ドキュメント）が同一のため1コミットにまとめて実施した。現在の設計はCLAUDE.mdのArchitecture notesを参照。
+> 影響範囲が大きいため、1-1（改名のみ）と1-2（責務分離）は別コミットに分けることを推奨していたが、実施時は影響箇所（`scripts/`・テスト・ドキュメント）が同一のため1コミットにまとめて実施した。現在の設計はREADME.mdの「`src/` の主なクラス・関数」とCLAUDE.mdの「設計の要点」を参照。
 
 ---
 

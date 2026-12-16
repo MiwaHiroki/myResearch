@@ -166,7 +166,7 @@ try {
             if ($isSubagent) {
                 $denies.Add('[hook L] サブエージェントはコミットしません。成果物は、ユーザーの承認の後にメインのセッションがコミットします（docs/git-rules.md ルール6）。')
             }
-            # E: コミットの前に、いまのブランチを Claude に知らせる（CLAUDE.md「Git ブランチの安全確認」）。
+            # E: コミットの前に、いまのブランチを Claude に知らせる（CLAUDE.md「git と並行作業」）。
             $cwd = $evt.cwd
             if (-not $cwd) { $cwd = (Get-Location).Path }
             $repo = Get-RepoInfo $cwd
