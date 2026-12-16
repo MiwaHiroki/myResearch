@@ -314,7 +314,7 @@ switch ($Command) {
                 }
                 Write-Output ''
                 Write-Output "マージしました: $Branch -> $BASE_BRANCH（台帳の状態を merged にし、ロックを外した）"
-                Write-Output "次に、$BASE_BRANCH の push をユーザーに尋ねる。push するときは git -C `"$mainRoot`" push origin $BASE_BRANCH を実行する。"
+                Write-Output "$BASE_BRANCH は push しない（$BASE_BRANCH の push は司令塔だけが行う）。マージしたブランチとマージコミットのハッシュを、司令塔のセッションに SendMessage で知らせる。"
             }
         } finally {
             $mergeMutex.ReleaseMutex()
