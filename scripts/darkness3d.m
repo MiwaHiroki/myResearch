@@ -25,12 +25,13 @@ INTERP_METHOD = "spline"; % method for interpolation
 EXPERIMENT_NAME = "upsampling";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";               % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL = "";                       % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                     % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 
 runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめる（runInfo.json に書く）
     Region=struct(heightIdx=heightIdx, widthIdx=widthIdx), ...
     Upsampling=["origD","rsmplD","intpD"], PRsmpl=p_rsmpl, QRsmpl=q_rsmpl, ...
     QueryStep=step, InterpMethod=INTERP_METHOD, DThresh=D_THRESH);
-dir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+dir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="darkness3d", Images="DSC1111-00001-ori");   % 図の出力先
 
 origD = DarknessMap(imgData);

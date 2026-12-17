@@ -47,6 +47,7 @@ MARKER_SIZE = 5;
 EXPERIMENT_NAME = "bilateralFilter";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";                    % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL = "ori";                         % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                          % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 
 runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめる（runInfo.json に書く）
     Region=struct(imgIndex=IMG_INDEX, jSegment=J_SEGMENT), ...
@@ -54,7 +55,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
     Bilateral=struct(kernelSizes=KERNEL_SIZES, spatialSigmas=SPATIAL_SIGMAS, ...
                      degreeOfSmoothing=DEGREE_OF_SMOOTHING), ...
     Upsampling="origD", Methods="centroid", DThresh=D_THRESH, WidthThresh=W_TH);
-saveDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+saveDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="bilateralOri_centroid", Images="DSC1111-0000"+num2str(IMG_INDEX)+"-ori");
 TAG = "ori";
 

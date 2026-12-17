@@ -32,6 +32,7 @@ GT_DATE     = "2026-0731";   % 正解 cycleResult_origD_<GT_DATE>.mat、始点�
 EXPERIMENT_NAME = "grooveTracking";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 OUT_DATE    = "YYYY-MMDD";   % 評価の日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL       = "evaluation";  % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 
 POLY_DEGREES = [3 5 9 15];   % 写真ごとのデトレンドの次数を変えた比較（Q2の判断材料）
 SAVE_FIGURES = true;         % 重ね描き・溝形状・スペクトログラムの図を保存する
@@ -88,7 +89,7 @@ runCond = runConditions(NumSegments=NUM_SEGMENTS, Methods=METHODS, ...
         thE2Missing=TH.E2_MISSING, thE2MaxGap=TH.E2_MAX_GAP, thE3StepRatio=TH.E3_STEP_RATIO, ...
         thE4CorrPhoto=TH.E4_CORR_PHOTO, thE4CorrAll=TH.E4_CORR_ALL, thE4RmseAll=TH.E4_RMSE_ALL, ...
         thE5PDiff=TH.E5_P_DIFF, thE5ExactTol=TH.E5_EXACT_TOL));
-outDir = resultDir(rootFolder, EXPERIMENT_NAME, OUT_DATE, runCond, Label=LABEL, ...
+outDir = resultDir(rootFolder, EXPERIMENT_NAME, OUT_DATE, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="compareTrackingToManual", InputFiles=[trackPath manualPath gtPath intpPath]);
 
 fprintf("追跡      : %s（commit %s）\n", trackPath, track.meta.gitCommit);

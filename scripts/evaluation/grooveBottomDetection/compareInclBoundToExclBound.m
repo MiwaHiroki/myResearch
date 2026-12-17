@@ -48,6 +48,7 @@ COLOR_INCL = "red";
 EXPERIMENT_NAME = "grooveBottomDetection";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";         % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 RUN_LABEL = "evaluation";   % 実行フォルダの説明（付けないなら ""）。LABEL は下で図の表記に使うので別の名前にする
+PURPOSE = "";               % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 OVERWRITE = false;          % 実行フォルダに同じ名前の図があるときに上書きするか
 
 checkFiles = strings(0,1);  % 照らす cycleResult（runInfo.json の inputs.files に書く）
@@ -59,7 +60,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
     NumImages=NUM_IMAGES, NumSegments=NUM_SEGMENTS, LMask=L_MASK, ...
     Upsampling="origD", Methods="centroid", DThresh=D_THRESH, WidthThresh=WIDTH_THRESH, ...
     Other=struct(matchTol=MATCH_TOL));
-outDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=RUN_LABEL, ...
+outDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=RUN_LABEL, Purpose=PURPOSE, ...
     ScriptName="compareInclBoundToExclBound", Images="DSC1111-0000"+num2str(IMG_INDEX)+"-ori", ...
     InputFiles=checkFiles);
 

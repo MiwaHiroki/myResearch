@@ -53,6 +53,7 @@ GUIDE_RESULT_PATH = "";   % 1本目の目安（以前の結果.matの始点）�
 EXPERIMENT_NAME = "multiGroove";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";     % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める。結果.matは experiments/<日付>/
 LABEL = "";             % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";           % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 % 以前保存した正解データのクリック位置で再現する場合は、その結果.matのパスを指定する
 % （空文字なら写真ごとに ginput でクリックする）
 PREV_RESULT_PATH = "";
@@ -66,7 +67,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
                     initLength=INIT_LENGTH, maxGapLength=MAX_GAP_LENGTH, minFitPoints=MIN_FIT_POINTS, ...
                     numGrooves=NUM_GROOVES, minSeedGap=MIN_SEED_GAP, reclickImages=RECLICK_IMAGES), ...
     PolyDegree=POLY_DEGREE, DetrendScope="photo", Rpm=RPM, AmpDiv=AMP_DIV);
-outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="grooveTrack_Ncycle", Images=filenames_new, ...
     InputFiles=[PREV_RESULT_PATH GUIDE_RESULT_PATH]);   % 図・音声の出力先
 expDir = experimentDir(proj.RootFolder,date);       % 実験結果.matの保存先

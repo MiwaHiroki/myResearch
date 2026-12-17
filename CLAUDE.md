@@ -60,7 +60,8 @@ Claude（メインのセッションもサブエージェントも）は `docs/r
 
 ## 結果の置き場所と git の追跡
 
-- 実験の出力は実行フォルダ `results/<実験名>/<YYYY-MMDD>[_<説明>]/` に置く。実行フォルダは `resultDir(rootFolder, EXPERIMENT_NAME, date, runConditions(...), Label=LABEL)` で作り、実行記録 `runInfo.json` もこのとき書かれる。スクリプトには `date = "YYYY-MMDD"` のまま置き、実行する人が実行した日に書き換える。
+- 実験の出力は実行フォルダ `results/<実験名>/<YYYY-MMDD>[_<説明>]/` に置く。実行フォルダは `resultDir(rootFolder, EXPERIMENT_NAME, date, runConditions(...), Label=LABEL, Purpose=PURPOSE)` で作り、実行記録 `runInfo.json` もこのとき書かれる。スクリプトには `date = "YYYY-MMDD"` と `PURPOSE = ""` のまま置き、実行の前に書き換える。
+- 実験の目的は Claude が書く。実験名ごとの目的は README の「実験名の一覧」の「目的」の列に、実行ごとの目的はスクリプトの `PURPOSE` に書く（README の「実験の目的の書き方」）。ユーザーにスクリプトを実行してもらう前に、`PURPOSE` を書いて見せる。
 - 完成した図は `figureDir(rootFolder, purpose, name)` が返すフォルダ（`results/figures/progress/<テーマ>/` または `results/figures/<発表名>/{slides,paper}/`）に置く。
 - 実験名の一覧と実行記録の項目は、`README.md` の「結果の置き場所と実行記録」にある（issue #28）。
 - `data/`・`experiments/`・`results/` は git で追跡しない。ただし、ほかの PC と共有するため、次のものは追跡する。

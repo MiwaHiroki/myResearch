@@ -42,6 +42,7 @@ AMP_DIV = 1.5;          % 振幅の正規化 [px]（既存の tol/2 = 3/2 と同
 EXPERIMENT_NAME = "grooveTracking";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";     % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める。結果.matは experiments/<日付>/
 LABEL = "";             % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";           % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 % 以前保存したクリック位置で溝を自動選択する場合は、その結果.matのパスを指定する
 % （空文字なら写真ごとに ginput でクリックする。手動選択の結果.matの p1 も使える）
 PREV_RESULT_PATH = "";
@@ -54,7 +55,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
     Tracking=struct(tolerance=TRACK_TOL, fitLength=FIT_LENGTH, snapRadius=SNAP_RADIUS, ...
                     initLength=INIT_LENGTH, maxGapLength=MAX_GAP_LENGTH, minFitPoints=MIN_FIT_POINTS), ...
     PolyDegree=POLY_DEGREE, DetrendScope="photo", Rpm=RPM, AmpDiv=AMP_DIV);
-outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="grooveTrack_1cycle", Images=filenames_new, InputFiles=PREV_RESULT_PATH);   % 図・音声の出力先
 expDir = experimentDir(proj.RootFolder,date);       % 実験結果.matの保存先
 

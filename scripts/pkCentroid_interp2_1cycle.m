@@ -38,6 +38,7 @@ INTERP_METHOD = "spline"; % dInterp（interp2）の内挿の方法
 EXPERIMENT_NAME = "upsampling";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";               % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL = "";                       % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                     % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 % dir = "C:\Users\owner\Documents\HirokiMiwa\matlab@Miwa\peak detection\data\"+date+"\";
 
 % 以前保存したp1,p2で溝を自動選択する場合は、その結果.matのパスを指定する
@@ -51,7 +52,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
     Methods=["centroid","localMax"], DThresh=D_THRESH, WidthThresh=WIDTH_THRESH, ...
     Selection="manual", ReplayFrom=PREV_RESULT_PATH, ...
     Manual=struct(thHist=TH_HIST, tol=tol, binWidth=binWidth, hPrl=h_prl));
-dir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+dir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="pkCentroid_interp2_1cycle", Images=filenames_new, InputFiles=PREV_RESULT_PATH);   % 図・音声の出力先
 expDir = experimentDir(proj.RootFolder,date);       % 実験結果.matの保存先
 

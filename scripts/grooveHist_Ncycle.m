@@ -53,6 +53,7 @@ BAND_TOL = 3;             % 帯の半分の幅[px]（実データで帯から落
 EXPERIMENT_NAME = "multiGroove";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";     % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める。結果.matは experiments/<日付>/
 LABEL = "";             % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";           % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 % 以前保存したクリック位置で1本目を選ぶ場合は、その結果.matのパスを指定する
 % （空文字なら写真ごとに ginput でクリックする。grooveTrack_1cycle.m・grooveTrack_Ncycle.m の
 % 結果、手動選択の結果.matの p1 も使える）
@@ -67,7 +68,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
                     initLength=INIT_LENGTH, maxGapLength=MAX_GAP_LENGTH, minFitPoints=MIN_FIT_POINTS), ...
     Histogram=struct(numGrooves=NUM_GROOVES, binWidth=BIN_WIDTH, thHistRatio=TH_HIST_RATIO, bandTol=BAND_TOL), ...
     PolyDegree=POLY_DEGREE, DetrendScope="photo", Rpm=RPM, AmpDiv=AMP_DIV);
-outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="grooveHist_Ncycle", Images=filenames_new, InputFiles=PREV_RESULT_PATH);   % 図・音声の出力先
 expDir = experimentDir(proj.RootFolder,date);       % 実験結果.matの保存先
 

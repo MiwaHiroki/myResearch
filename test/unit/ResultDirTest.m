@@ -29,7 +29,7 @@ classdef ResultDirTest < matlab.unittest.TestCase
     methods (Test)
 
         function testFolderNameAndTrailingSeparator(testCase)
-            outDir = resultDir(testCase.root, "bilateralFilter", "2026-0924", struct(), Label="1cycle");
+            outDir = resultDir(testCase.root, "bilateralFilter", "2026-0924", struct(), Purpose="テストの実行", Label="1cycle");
             expected = fullfile(testCase.root, "results", "bilateralFilter", "2026-0924_1cycle");
             testCase.verifyClass(outDir, "string");
             testCase.verifyEqual(outDir, expected + filesep);
@@ -43,62 +43,78 @@ classdef ResultDirTest < matlab.unittest.TestCase
             mkdir(fullfile(expFolder, "2026-1028_hist5"));
             mkdir(fullfile(expFolder, "2026-1028_hist5_2"));
             outDir = testCase.verifyWarning(@() resultDir(testCase.root, "multiGroove", "2026-1028", ...
-                struct(), Label="hist5"), "resultDir:folderExists");
+                struct(), Purpose="テストの実行", Label="hist5"), "resultDir:folderExists");
             testCase.verifyEqual(outDir, fullfile(expFolder, "2026-1028_hist5_3") + filesep);
 
             writelines("x", fullfile(expFolder, "2026-1104"));   % フォルダではなくファイル
             outDir2 = testCase.verifyWarning(@() resultDir(testCase.root, "multiGroove", "2026-1104", ...
-                struct()), "resultDir:folderExists");
+                struct(), Purpose="テストの実行"), "resultDir:folderExists");
             testCase.verifyEqual(outDir2, fullfile(expFolder, "2026-1104_2") + filesep);
         end
 
         function testFolderExistsMessageNamesBothFolders(testCase)
-            resultDir(testCase.root, "grooveTracking", "2026-1014", struct(), Label="evaluation");
+            resultDir(testCase.root, "grooveTracking", "2026-1014", struct(), Purpose="テストの実行", Label="evaluation");
             lastwarn("");
             warnState = warning("off", "resultDir:folderExists");
             testCase.addTeardown(@() warning(warnState));
-            resultDir(testCase.root, "grooveTracking", "2026-1014", struct(), Label="evaluation");
+            resultDir(testCase.root, "grooveTracking", "2026-1014", struct(), Purpose="テストの実行", Label="evaluation");
             msg = string(lastwarn);
             testCase.verifySubstring(msg, "2026-1014_evaluation");
             testCase.verifySubstring(msg, "2026-1014_evaluation_2");
         end
 
         function testDateErrors(testCase)
-            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "YYYY-MMDD", struct()), ...
+            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "YYYY-MMDD", struct(), Purpose="テストの実行"), ...
                 "resultDir:dateNotSet");
             for d = ["1028", "2026-1328", "2026-0230", "2026-0229", "20261124", "2026-1124 "]
-                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", d, struct()), ...
+                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", d, struct(), Purpose="テストの実行"), ...
                     "resultDir:invalidDate", "日付 """ + d + """");
             end
             % うるう年の 2 月 29 日は暦にある
-            outDir = resultDir(testCase.root, "grooveTracking", "2028-0229", struct());
+            outDir = resultDir(testCase.root, "grooveTracking", "2028-0229", struct(), Purpose="テストの実行");
             testCase.verifyTrue(isfolder(outDir));
             testCase.verifyFalse(isfolder(fullfile(testCase.root, "results", "grooveTracking", "2026-1328")));
         end
 
         function testExperimentAndLabelErrors(testCase)
             for e = ["figures", "MultiGroove", "multi-groove", "multi_groove", ""]
-                testCase.verifyError(@() resultDir(testCase.root, e, "2026-1124", struct()), ...
+                testCase.verifyError(@() resultDir(testCase.root, e, "2026-1124", struct(), Purpose="テストの実行"), ...
                     "resultDir:invalidExperiment", "実験名 """ + e + """");
             end
             for lb = ["a b", "hist_2", "hist__5", "_hist5", "hist5_", "hist.5"]
-                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), ...
+                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行", ...
                     Label=lb), "resultDir:invalidLabel", "説明 """ + lb + """");
             end
             % 数字で始まっても、数字だけでなければ使える（mapping-draft.md の 2026-0924_1cycle）
-            outDir = resultDir(testCase.root, "bilateralFilter", "2026-0924", struct(), Label="1cycle_photoshop8x");
+            outDir = resultDir(testCase.root, "bilateralFilter", "2026-0924", struct(), Purpose="テストの実行", Label="1cycle_photoshop8x");
             testCase.verifyTrue(endsWith(outDir, "2026-0924_1cycle_photoshop8x" + filesep));
             testCase.verifyFalse(isfolder(fullfile(testCase.root, "results", "figures")));
         end
 
+        function testPurposeErrors(testCase)
+            % 目的が無いか空白だけなら、何も作らずに止める
+            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", struct()), ...
+                "resultDir:purposeNotSet");
+            for pp = ["", "   "]
+                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), ...
+                    Purpose=pp), "resultDir:purposeNotSet", "目的 """ + pp + """");
+            end
+            testCase.verifyFalse(isfolder(fullfile(testCase.root, "results", "grooveTracking")));
+            % 前後の空白は除いて書く
+            [~, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), ...
+                Purpose="  A と B を比べる ");
+            testCase.verifyEqual(info.purpose, "A と B を比べる");
+        end
+
         function testReturnedRunInfoMatchesFile(testCase)
             cond = runConditions(LMask=20, Upsampling="origD", Methods="centroid", DThresh=0.6);
-            [outDir, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", cond, ...
+            [outDir, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", cond, Purpose="テストの実行", ...
                 Label="check", ScriptName="", Images=["a";"b"], Note="メモ");
             fromFile = jsondecode(fileread(fullfile(outDir, "runInfo.json"), Encoding="UTF-8"));
             testCase.verifyEqual(string(fieldnames(info))', string(fieldnames(fromFile))');
-            testCase.verifyEqual(info.schemaVersion, 1);
+            testCase.verifyEqual(info.schemaVersion, 2);
             testCase.verifyEqual(info.run, "2026-1124_check");
+            testCase.verifyEqual(fromFile.purpose, 'テストの実行');
             testCase.verifyEqual(info.note, "メモ");
             testCase.verifyEqual(string(fromFile.inputs.images), ["a";"b"]);
             testCase.verifyEqual(fromFile.conditions.segmentation.lMask, 20);
@@ -106,7 +122,7 @@ classdef ResultDirTest < matlab.unittest.TestCase
         end
 
         function testEmptyInputsAreEmptyArrays(testCase)
-            [outDir, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), InputFiles="");
+            [outDir, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行", InputFiles="");
             txt = fileread(fullfile(outDir, "runInfo.json"), Encoding="UTF-8");
             testCase.verifyEmpty(info.inputs.images);
             testCase.verifyEmpty(info.inputs.files, """"" の入力ファイルが除かれていない");
@@ -122,7 +138,7 @@ classdef ResultDirTest < matlab.unittest.TestCase
             other = struct("inputs", {{fullfile(testCase.root, "data", "pictures", "p.png"), "plain text"}}, ...
                 "sibling", sibling, "slashed", slashed, "number", 3);
             cond = struct("other", other);
-            [~, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", cond, ...
+            [~, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", cond, Purpose="テストの実行", ...
                 InputFiles=[slashed; sibling]);
             testCase.verifyEqual(info.conditions.other.inputs{1}, "data/pictures/p.png");
             testCase.verifyEqual(info.conditions.other.inputs{2}, "plain text");
@@ -141,15 +157,15 @@ classdef ResultDirTest < matlab.unittest.TestCase
             end
             writelines("x = 1;", fullfile(testCase.root, "scripts", "paper", "x", "archive", "arcOnly.m"));
             [~, info] = testCase.verifyWarning(@() resultDir(testCase.root, "grooveTracking", "2026-1124", ...
-                struct(), ScriptName="dupScript"), "resultDir:scriptNotFound");
+                struct(), Purpose="テストの実行", ScriptName="dupScript"), "resultDir:scriptNotFound");
             testCase.verifyEqual(info.script, "dupScript.m");
             [~, info2] = testCase.verifyWarning(@() resultDir(testCase.root, "grooveTracking", "2026-1125", ...
-                struct(), ScriptName="arcOnly"), "resultDir:scriptNotFound");
+                struct(), Purpose="テストの実行", ScriptName="arcOnly"), "resultDir:scriptNotFound");
             testCase.verifyEqual(info2.script, "arcOnly.m");
         end
 
         function testMetaValues(testCase)
-            [~, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", struct());
+            [~, info] = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行");
             m = info.meta;
             testCase.verifyEqual(string(fieldnames(m))', ["createdAt","git","matlabRelease","computerName"]);
             testCase.verifyEqual(m.matlabRelease, "R" + string(version("-release")));
@@ -162,7 +178,7 @@ classdef ResultDirTest < matlab.unittest.TestCase
 
         function testUnencodableValueCreatesNothing(testCase)
             cond = struct("other", struct("f", @sin));
-            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", cond), ?MException);
+            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", cond, Purpose="テストの実行"), ?MException);
             testCase.verifyFalse(isfolder(fullfile(testCase.root, "results")), ...
                 "JSON にできない値で止まったのに、results/ を作った");
         end
