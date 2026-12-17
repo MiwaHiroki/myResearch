@@ -12,7 +12,7 @@
 
 ## 一覧
 
-記号（A〜M）は、スクリプトのコメントと、Claude に返す文の頭の `[hook A]` などと同じである。C と N は採らなかったので、欠番にしている。
+記号（A〜O）は、スクリプトのコメントと、Claude に返す文の頭の `[hook A]` などと同じである。C と N は採らなかったので、欠番にしている。
 
 | 記号 | 守らせるルール（出典） | 時点 | スクリプト | 動き |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@
 | K | 日本語を含む `gh issue`・`gh pr` の本文は `--body-file` で渡す（`CLAUDE.md`） | ツールの前 | `guard.ps1` | 日本語を含むコマンドで `--body`（`-b`）を使っていたら止める |
 | L | サブエージェントはコミットしない（[`git-rules.md`](git-rules.md) ルール6） | ツールの前 | `guard.ps1` | サブエージェントの中の `git commit` を止める |
 | M | 共有ファイルをコマンドで書き換えない（[`parallel-sessions.md`](parallel-sessions.md)） | 返答の終わり（Stop） | `stopCheck.ps1` | ほかのセッションが作業中のとき、作業ブランチが変えたファイル（コミット済みと未コミット）に、ロックの無い共有ファイルか、別のブランチがロックしているファイルがあれば、ロックを取るか相談するよう知らせ、Claude に作業を続けさせる。止めはしない。Edit・Write 以外（`sed -i`、`Set-Content`、MATLAB など）での書き換えを、変えた後に見つけるためのもの。同じ返答の中では 1 回だけ知らせる |
+| O | Markdown の画像は、`.md` のフォルダからの相対パスで書く（[`rules/explanation.md`](rules/explanation.md)） | ツールの後 | `afterEdit.ps1` | `.md` の Edit・Write の後に、`![...](パス)` と `<img src="パス">` の画像を調べ、`file:///` や絶対パスで書いたものと、ファイルが見つからないものを知らせる。止めはしない。`/` で始まるパスはリポジトリのルートから調べる（[`issues/README.md`](issues/README.md) の決まり）。`http(s):` と、`<名前>` のようなひな型は調べない。issue #30 の試行で、`file:///` の画像が表示されず、毎回直していたため（2026-12-17） |
 | （既存） | 共有ファイルはロックを取ってから変える（[`parallel-sessions.md`](parallel-sessions.md)） | ツールの前 | `.claude/skills/coordinate-sessions/scripts/lockHook.ps1` | ほかのブランチがロックしているファイルと、ロックの無い共有ファイルの Edit・Write を止める |
 | （既存） | worktree に `data/`・`experiments/`・許可設定を用意する（[`git-rules.md`](git-rules.md)「worktreeでの並行作業」） | worktree の作成時 | `.githooks/post-checkout` | メインへのジャンクションを張り、`settings.local.json` をコピーする |
 
@@ -48,6 +49,7 @@
 - E は、知らせるだけである。
 - M は、タスクが変える `docs/progress/` が共有ファイルではないので、知らせない。
 - F は、タスクのコミットに本文があるので通る。
+- O は、知らせるだけである。進捗ログには画像が無いので、ふつうは何も知らせない。
 
 hooks を変えたときは、この流れを止めないかを確かめる。
 
