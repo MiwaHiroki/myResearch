@@ -325,16 +325,16 @@ results/figures/<発表名>/paper/                              原稿用の図�
 
 | 実験名 | 内容 | 目的 | 主なスクリプト | 関連 issue |
 | --- | --- | --- | --- | --- |
-| `upsampling` | 高解像度化（リサンプル・内挿）と、溝底の検出法（重心法・局所的最大値法）の比較 | 写真の画素より細かく溝底の位置を読めるかを確かめるため、高解像度化の2つの方法と溝底の検出法の2つの方法の組み合わせを比べる | `pkCentroid_1cycle.m`、`pkCentroid_resample_1cycle.m`、`pkCentroid_interp2_1cycle.m`、`pkCentroidAndLocalMax_resample_1cycle.m`、`pkCentroid_resample.m`、`pkCentroid_interp2.m`、`darkness3d.m` | — |
-| `photoshopUpscaling` | Photoshop で8倍に拡大した写真での溝底の抽出（従来法） | 市販の画像拡大で溝底の抽出が良くなるかを確かめるため、Photoshop で拡大した写真と元の写真での抽出を比べる | `photoshop_centroid_1cycle.m`、`photoshop_localMax_1cycle.m`、`progress/showPhotoshopGrooveExtraction.m` | — |
-| `bilateralFilter` | バイラテラルフィルタ | 撮影のノイズを抑えて溝底の位置のばらつきを減らせるかを確かめるため、フィルタをかけた写真とかけない写真での抽出を比べる | `bilateral/` の5本 | — |
-| `digitalNeedle` | 先行研究 DigitalNeedle の溝の追跡の再現 | 先行研究の方法とこの研究の方法の精度を比べるため、DigitalNeedle の溝の追跡を再現する | master には無い（マージしていないブランチ `claude/DigitalNeedle-reproduction` の `scripts/digitalNeedle/compareGrooveShapeAccuracy.m`） | — |
-| `grooveTracking` | 1本の溝の自動追跡 | 1周80回のクリックを写真1枚に1回へ減らせるかを確かめるため、自動追跡と手動選択（`fitGroove`）で求めた溝形状を比べる | `grooveTrack_1cycle.m`、`evaluation/grooveTracking/compareTrackingToManual.m` | #25 |
-| `multiGroove` | 複数本の溝の抽出（N周分） | 1回のクリックから N 周分の音声を作れるかを確かめるため、ヒストグラムによる抽出と自動追跡で取り出した溝を比べる | `grooveHist_Ncycle.m`、`grooveTrack_Ncycle.m`、`evaluation/multiGroove/compareHistToTracking.m` | #30 |
-| `grooveBottomDetection` | 溝底の判定（境界値を含めるか、溝底範囲の幅の上限） | 溝底の位置の外れ値を減らせるかを確かめるため、しきい値と等しい点を溝底に含める判定と含めない判定、溝底範囲の幅の上限の値を比べる | `evaluation/grooveBottomDetection/` の2本 | #35 |
-| `stylus` | 針で再生した音との比較 | 写真から復元した音が実際の音にどれだけ近いかを確かめるため、針で再生した音と比べる | `evaluation/stylus/sound_from_stylus.m` | — |
+| `upsampling` | 高解像度化（リサンプル・内挿）と、溝底の検出法（重心法・局所的最大値法）の比較 | 写真の画素より細かい精度で溝底の位置を読み取れるかを確かめるため、高解像度化の2つの方法と溝底の検出の2つの方法を組み合わせて比べる | `pkCentroid_1cycle.m`、`pkCentroid_resample_1cycle.m`、`pkCentroid_interp2_1cycle.m`、`pkCentroidAndLocalMax_resample_1cycle.m`、`pkCentroid_resample.m`、`pkCentroid_interp2.m`、`darkness3d.m` | — |
+| `photoshopUpscaling` | Photoshop で8倍に拡大した写真での溝底の抽出（従来法） | 市販のソフトウェアで画像を拡大すると溝底の抽出結果が改善するかを確かめるため、Photoshop で拡大した写真と元の写真で抽出結果を比べる | `photoshop_centroid_1cycle.m`、`photoshop_localMax_1cycle.m`、`progress/showPhotoshopGrooveExtraction.m` | — |
+| `bilateralFilter` | バイラテラルフィルタ | 撮影時のノイズを抑えて溝底の位置のばらつきを減らせるかを確かめるため、フィルタを適用した写真と適用しない写真で溝底の抽出結果を比べる | `bilateral/` の5本 | — |
+| `digitalNeedle` | 先行研究 DigitalNeedle の溝の追跡の再現 | 先行研究の方法とこの研究の方法とで精度を比べるため、DigitalNeedle による溝の追跡を再現する | master には無い（マージしていないブランチ `claude/DigitalNeedle-reproduction` の `scripts/digitalNeedle/compareGrooveShapeAccuracy.m`） | — |
+| `grooveTracking` | 1本の溝の自動追跡 | 1周あたり80回のクリックを写真1枚につき1回に減らせるかを確かめるため、自動追跡と手動選択（`fitGroove`）で求めた溝形状を比べる | `grooveTrack_1cycle.m`、`evaluation/grooveTracking/compareTrackingToManual.m` | #25 |
+| `multiGroove` | 複数本の溝の抽出（N周分） | 1回のクリックから N 周分の音声を作成できるかを確かめるため、ヒストグラムを用いて抽出した溝と自動追跡で抽出した溝を比べる | `grooveHist_Ncycle.m`、`grooveTrack_Ncycle.m`、`evaluation/multiGroove/compareHistToTracking.m` | #30 |
+| `grooveBottomDetection` | 溝底の判定（境界値を含めるか、溝底範囲の幅の上限） | 溝底の位置の外れ値を減らせるかを確かめるため、しきい値と等しい点を溝底に含める判定と含めない判定を比べる。溝底範囲の幅の上限も値を変えて比べる | `evaluation/grooveBottomDetection/` の2本 | #35 |
+| `stylus` | 針で再生した音との比較 | 写真から復元した音が実際の音にどの程度近いかを確かめるため、針で再生した音と比べる | `evaluation/stylus/sound_from_stylus.m` | — |
 
-新しく実験名を作ったら、この表に行を足し、「目的」の列も書く（「実験の目的の書き方」）。research-hub は、この表の1列目を実験名、2列目を内容、最後の列を関連 issue として読むので、列を足すときは「内容」と「関連 issue」の間に足す。
+新しく実験名を作ったら、この表に行を加え、「目的」の列にも記入する（「実験の目的の書き方」）。research-hub はこの表の1列目を実験名、2列目を内容、最後の列を関連 issue として読み込む。そのため、列を加えるときは「内容」と「関連 issue」の間に加える。
 
 ### 実験名の決め方
 
