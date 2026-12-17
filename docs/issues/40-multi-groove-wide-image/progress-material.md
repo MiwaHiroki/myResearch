@@ -218,7 +218,7 @@
 
 | 図 | 作り方 |
 |---|---|
-| <img src="/results/figures/progress/multiGroove/grooveDarknessProfile_wideImg_origD_inclBound_centroid_hist_img4_grooveNo47-127.png" width="200"><br>`grooveDarknessProfile_wideImg_origD_inclBound_centroid_hist_img4_grooveNo47-127.png`（種類の語 `grooveDarknessProfile` は語彙表に無い。報告を参照） | `scripts/progress/wideImageDarknessProfile.m`（新規）を 2026-12-13 に実行した。2026-12-01 の実行フォルダ `results/multiGroove/2026-1201_wideImage_2/` の `wideImageGrooves.mat` に保存された、写真4の溝の経路（列ごとの溝底の y座標。補間した点も含む）を読み、写真4を `data/pictures/1111/wide/DSC1111-00005-wide.png` から読み直して、暗度 $D$ を求めた（先頭の400列で `DarknessMap` の `dMat` と一致を確かめた）。経路に沿った暗度を、溝底から ±14 px の範囲で列方向に平均した。実行フォルダ、`data/` は変えていない。`scripts/progress/wideImageViewDifference.m` の M6 の部分（画素値の図）は、この図に置き換わった。M7 の部分は変わらない |
+| <img src="/results/figures/progress/multiGroove/darknessProfile_wideImg_origD_inclBound_centroid_hist_img4_grooveNo47-127.png" width="200"><br>`darknessProfile_wideImg_origD_inclBound_centroid_hist_img4_grooveNo47-127.png` | `scripts/progress/wideImageDarknessProfile.m`（新規）を 2026-12-13 に実行した。2026-12-01 の実行フォルダ `results/multiGroove/2026-1201_wideImage_2/` の `wideImageGrooves.mat` に保存された、写真4の溝の経路（列ごとの溝底の y座標。補間した点も含む）を読み、写真4を `data/pictures/1111/wide/DSC1111-00005-wide.png` から読み直して、暗度 $D$ を求めた（先頭の400列で `DarknessMap` の `dMat` と一致を確かめた）。経路に沿った暗度を、溝底から ±14 px の範囲で列方向に平均した。実行フォルダ、`data/` は変えていない。`scripts/progress/wideImageViewDifference.m` の M6 の部分（画素値の図）は、この図に置き換わった。M7 の部分は変わらない |
 
 - 図の描き方
   - 線の色は素材 M5 と同じ規則（87周目は緑、外側は青系、内側は赤紫系、遠いほど濃い）である。線の太さは 1 pt。大きさは 12 × 8 cm。グリッドは表示しない。縦軸は暗度の範囲 [0, 1] に固定した（ユーザーの決定、2026-12-13）。しきい値 $D_\mathrm{th}=0.6$ の線を、既存の `darknessProfile` の図と同じ、黒の 0.5 pt の実線で引いた（凡例は $D_\mathrm{th}$）。曲線は 0.45 以上なので、凡例は下の空いた所（`south`、2列）に置いた。右上は曲線にかかる。凡例の位置が「右上」でないのは、このためである。
