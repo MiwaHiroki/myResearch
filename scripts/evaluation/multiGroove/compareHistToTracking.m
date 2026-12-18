@@ -34,6 +34,7 @@ HIST_FILE = "";       % 本実装のファイル名。空なら上の既定の�
 EXPERIMENT_NAME = "multiGroove";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 OUT_DATE  = "YYYY-MMDD";   % 評価の日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL     = "evaluation";  % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";              % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 REF_PATH  = fullfile(rootFolder, "experiments", "2026-1014", "cycleResult_origD_track_2026-1014.mat");  % #25 の1周分（P3・E7d）
 SAVE_FIGURES = true;  % 重ね描き・差・スペクトログラムの図を保存する
 
@@ -111,7 +112,7 @@ runCond = runConditions(NumSegments=NUM_SEGMENTS, Methods=METHODS, ...
         thE2Corr=TH.E2_CORR, thE3Missing=TH.E3_MISSING, thE3MaxGap=TH.E3_MAX_GAP, ...
         thE3Lost=TH.E3_LOST, thE4PlanRmse=TH.E4_PLAN_RMSE, thE4PlanCorr=TH.E4_PLAN_CORR, ...
         thE4Corr=TH.E4_CORR, thE4Rmse=TH.E4_RMSE));
-outDir = resultDir(rootFolder, EXPERIMENT_NAME, OUT_DATE, runCond, Label=LABEL, ...
+outDir = resultDir(rootFolder, EXPERIMENT_NAME, OUT_DATE, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="compareHistToTracking", InputFiles=[gtPath histPath REF_PATH]);
 
 for src = ["正解", "本実装"]

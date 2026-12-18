@@ -68,7 +68,7 @@ SPレコードの盤面写真から音溝（溝底）の形状を読み取り、
 - **`checkFigureName`**: 図のファイル名が命名規則（[`docs/rules/figures.md`](docs/rules/figures.md)）に沿っているかを確かめ、外れていれば理由を返して警告（`checkFigureName:invalidName`）を出す。確かめるのは使える文字・語彙表の語・並び順・使わない語だけで、条件の書き漏れは確かめられない
 - **`figureVocabulary`**: 図のファイル名に使う語の一覧（`figures.md` の語彙表と同じ内容。`FigureNameTest` が一致を確かめる）
 - **`soundCheck`**: 波形・FFT・スペクトログラムをまとめて描画・保存
-- **`resultDir`**: 実行フォルダ `results/<実験名>/<YYYY-MMDD>[_<説明>]/` を作り、実行記録 `runInfo.json` を書いて、そのパス（末尾に区切り文字が付く）を返す。同じ名前のフォルダがあれば `_2`、`_3`… を付けて警告（`resultDir:folderExists`）し、日付が `"YYYY-MMDD"` のままならエラー（`resultDir:dateNotSet`）で止める。詳細は「結果の置き場所と実行記録」
+- **`resultDir`**: 実行フォルダ `results/<実験名>/<YYYY-MMDD>[_<説明>]/` を作り、実行記録 `runInfo.json` を書いて、そのパス（末尾に区切り文字が付く）を返す。同じ名前のフォルダがあれば `_2`、`_3`… を付けて警告（`resultDir:folderExists`）し、日付が `"YYYY-MMDD"` のままならエラー（`resultDir:dateNotSet`）で、実行の目的 `Purpose` が空ならエラー（`resultDir:purposeNotSet`）で止める。詳細は「結果の置き場所と実行記録」
 - **`runConditions`**: スクリプトの冒頭の定数を、実験条件の決まった入れ子の struct（`runInfo.json` の `conditions` と同じ形）にまとめる。出力は `resultDir` と、1周分のスクリプトでは `cycleConditions` にも渡す
 - **`figureDir`**: 完成した図の置き場所（進捗報告用は `results/figures/progress/<テーマ>/`、スライド用・原稿用は `results/figures/<発表名>/{slides,paper}/`）を作り、パスを返す（末尾に区切り文字は付けない）。発表名が「年月6桁と略称」の形でなければエラー（`figureDir:invalidVenue`）
 - **`collectMeta`** / **`gitState`**: 実行した環境（日時・スクリプト名・MATLAB の版・PC の名前・git のコミット・未コミットの変更の有無・ブランチ）を集める。`saveCycleResult`（cycleResult の `meta`）と `resultDir`（`runInfo.json` の `meta`）が使う。git が無い場所でもエラーにならない
@@ -301,7 +301,8 @@ result  = loadCycleResult(matPath);   % result.grooveSelection.p1/.p2 に入る
 - **実験名**：研究上の問い（何を試して比べたか）ごとに付ける、英語の camelCase の名前（例：`grooveTracking`）。`results/` の直下のフォルダ名になる。
 - **実行フォルダ**：スクリプトを1回実行したときの出力を置くフォルダ。`results/<実験名>/<YYYY-MMDD>[_<説明>[_<詳細>]][_<N>]/` の形にする。
 - **説明**：実行フォルダの日付の後ろに付ける、短い英語の camelCase の語（例：`evaluation`）。付けなくてもよい。
-- **実行記録**：実行フォルダに置く `runInfo.json`。何の実行か、読んだ入力、実験条件、実行した環境を書く。
+- **実行記録**：実行フォルダに置く `runInfo.json`。何の実行か、目的、読んだ入力、実験条件、実行した環境を書く。
+- **目的**：何を確かめるために、何と何を比べるのか。実験名ごとの目的は下の「実験名の一覧」に、実行ごとの目的は `runInfo.json` の `purpose` に書く（「実験の目的の書き方」）。
 - **実験条件**：処理のしかたを決めるパラメータ（使う画像、高解像度化の方法、溝底の検出のしきい値、溝の選び方、デトレンドの次数など）。
 
 ### 置き場所
@@ -322,18 +323,18 @@ results/figures/<発表名>/paper/                              原稿用の図�
 
 ### 実験名の一覧
 
-| 実験名 | 内容 | 主なスクリプト | 関連 issue |
-| --- | --- | --- | --- |
-| `upsampling` | 高解像度化（リサンプル・内挿）と、溝底の検出法（重心法・局所的最大値法）の比較 | `pkCentroid_1cycle.m`、`pkCentroid_resample_1cycle.m`、`pkCentroid_interp2_1cycle.m`、`pkCentroidAndLocalMax_resample_1cycle.m`、`pkCentroid_resample.m`、`pkCentroid_interp2.m`、`darkness3d.m` | — |
-| `photoshopUpscaling` | Photoshop で8倍に拡大した写真での溝底の抽出（従来法） | `photoshop_centroid_1cycle.m`、`photoshop_localMax_1cycle.m`、`progress/showPhotoshopGrooveExtraction.m` | — |
-| `bilateralFilter` | バイラテラルフィルタ | `bilateral/` の5本 | — |
-| `digitalNeedle` | 先行研究 DigitalNeedle の溝の追跡の再現 | master には無い（マージしていないブランチ `claude/DigitalNeedle-reproduction` の `scripts/digitalNeedle/compareGrooveShapeAccuracy.m`） | — |
-| `grooveTracking` | 1本の溝の自動追跡 | `grooveTrack_1cycle.m`、`evaluation/grooveTracking/compareTrackingToManual.m` | #25 |
-| `multiGroove` | 複数本の溝の抽出（N周分） | `grooveHist_Ncycle.m`、`grooveTrack_Ncycle.m`、`evaluation/multiGroove/compareHistToTracking.m` | #30 |
-| `grooveBottomDetection` | 溝底の判定（境界値を含めるか、溝底範囲の幅の上限） | `evaluation/grooveBottomDetection/` の2本 | #35 |
-| `stylus` | 針で再生した音との比較 | `evaluation/stylus/sound_from_stylus.m` | — |
+| 実験名 | 内容 | 目的 | 主なスクリプト | 関連 issue |
+| --- | --- | --- | --- | --- |
+| `upsampling` | 高解像度化（リサンプル・内挿）と、溝底の検出法（重心法・局所的最大値法）の比較 | 写真の画素より細かい精度で溝底の位置を読み取れるかを確かめるため、高解像度化の2つの方法と溝底の検出の2つの方法を組み合わせて比べる | `pkCentroid_1cycle.m`、`pkCentroid_resample_1cycle.m`、`pkCentroid_interp2_1cycle.m`、`pkCentroidAndLocalMax_resample_1cycle.m`、`pkCentroid_resample.m`、`pkCentroid_interp2.m`、`darkness3d.m` | — |
+| `photoshopUpscaling` | Photoshop で8倍に拡大した写真での溝底の抽出（従来法） | 市販のソフトウェアで画像を拡大すると溝底の抽出結果が改善するかを確かめるため、Photoshop で拡大した写真と元の写真で抽出結果を比べる | `photoshop_centroid_1cycle.m`、`photoshop_localMax_1cycle.m`、`progress/showPhotoshopGrooveExtraction.m` | — |
+| `bilateralFilter` | バイラテラルフィルタ | 撮影時のノイズを抑えて溝底の位置のばらつきを減らせるかを確かめるため、フィルタを適用した写真と適用しない写真で溝底の抽出結果を比べる | `bilateral/` の5本 | — |
+| `digitalNeedle` | 先行研究 DigitalNeedle の溝の追跡の再現 | 先行研究の方法とこの研究の方法とで精度を比べるため、DigitalNeedle による溝の追跡を再現する | master には無い（マージしていないブランチ `claude/DigitalNeedle-reproduction` の `scripts/digitalNeedle/compareGrooveShapeAccuracy.m`） | — |
+| `grooveTracking` | 1本の溝の自動追跡 | 1周あたり80回のクリックを写真1枚につき1回に減らせるかを確かめるため、自動追跡と手動選択（`fitGroove`）で求めた溝形状を比べる | `grooveTrack_1cycle.m`、`evaluation/grooveTracking/compareTrackingToManual.m` | #25 |
+| `multiGroove` | 複数本の溝の抽出（N周分） | 1回のクリックから N 周分の音声を作成できるかを確かめるため、ヒストグラムを用いて抽出した溝と自動追跡で抽出した溝を比べる | `grooveHist_Ncycle.m`、`grooveTrack_Ncycle.m`、`evaluation/multiGroove/compareHistToTracking.m` | #30 |
+| `grooveBottomDetection` | 溝底の判定（境界値を含めるか、溝底範囲の幅の上限） | 溝底の位置の外れ値を減らせるかを確かめるため、しきい値と等しい点を溝底に含める判定と含めない判定を比べる。溝底範囲の幅の上限も値を変えて比べる | `evaluation/grooveBottomDetection/` の2本 | #35 |
+| `stylus` | 針で再生した音との比較 | 写真から復元した音が実際の音にどの程度近いかを確かめるため、針で再生した音と比べる | `evaluation/stylus/sound_from_stylus.m` | — |
 
-新しく実験名を作ったら、この表に行を足す。
+新しく実験名を作ったら、この表に行を加え、「目的」の列にも記入する（「実験の目的の書き方」）。research-hub はこの表の1列目を実験名、2列目を内容、最後の列を関連 issue として読み込む。そのため、列を加えるときは「内容」と「関連 issue」の間に加える。
 
 ### 実験名の決め方
 
@@ -351,9 +352,25 @@ results/figures/<発表名>/paper/                              原稿用の図�
 - 同じ名前のフォルダがすでにあれば、`resultDir` が `_2`、`_3`… を自動で付けて、警告（`resultDir:folderExists`）を出す。過去の出力を上書きしないためである（`saveCycleResult` が既存のファイルを上書きしないのと同じ考え方）。
 - 出力先は、1回の実行で1回だけ、スクリプトの冒頭で作る。
 
+### 実験の目的の書き方
+
+後から `results/` や research-hub の実験の一覧を見たときに、何のための実験・実行だったのかを分かるようにするため、目的を2か所に書く。
+
+- 実験名ごとの目的は、「実験名の一覧」の「目的」の列に書く。git で追跡されるので、ほかの PC と共有できる。
+- 実行ごとの目的は、スクリプトの冒頭の定数 `PURPOSE` に書き、`resultDir` の `Purpose` に渡す。`resultDir` が `runInfo.json` の `purpose` に書く。`results/` は git で追跡しないので、`runInfo.json` は実行した PC にだけ残る。
+
+書き方は次のとおりである。
+
+- 目的は Claude が書く。実験名を作るときに「目的」の列を書き、スクリプトを実行する前（`date` を書き換えるとき）に `PURPOSE` を書く。issue があれば、その計画（`plan.md`）や「解決したいこと」から書く。ユーザーは実行の前に読んで確かめる。
+- 「〜かを確かめるため、A と B を比べる」の形の1〜2文で書く。何を確かめるのか（問い）と、何と何を比べるのか（比べるもの）の両方を書く。比べるものが無い実行（図の作り直しなど）は「〜のため、〜を作る」と書く。
+- 実行ごとの目的には、実験名の目的より具体的なことを書く。その実行で変えた条件や、前の実行との違いを書く。
+  - 例（`multiGroove` の実行）：「幅の広い写真でも N 本の溝を取り出せるかを確かめるため、幅の広い写真と元の写真で取り出した溝の本数と間隔を比べる。」
+- `PURPOSE` が空のまま（`""` や空白だけ）なら、`resultDir` がエラー（`resultDir:purposeNotSet`）で止める。目的の分からない実行を残さないためである。スクリプトには `PURPOSE = "";` と書いておき、実行のたびに書く（`date` と同じ考え方）。
+- issue の番号などの参照は、目的ではなく `note` に書く。
+
 ### スクリプトでの使い方
 
-1. スクリプトの冒頭で、実験名（`EXPERIMENT_NAME`）、実行した日（`date`）、説明（`LABEL`）を決める。実行する人が書き換える場所を1か所にまとめるためである。
+1. スクリプトの冒頭で、実験名（`EXPERIMENT_NAME`）、実行した日（`date`）、説明（`LABEL`）、実行の目的（`PURPOSE`）を決める。実行する人が書き換える場所を1か所にまとめるためである。
 2. パラメータの定数が決まった直後に `runConditions` を1回呼び、実験条件を決まった入れ子の struct にまとめる。渡すのはスクリプトの冒頭の定数だけにし、スクリプトの中に直接書いた値（回転数の `78` など）は渡さない。どのグループにも入らない条件（評価のしきい値など）は、`Other` に、定数名を camelCase にしたキーで入れる。
 3. `resultDir` で実行フォルダを作り、`runInfo.json` を書く。戻り値の末尾には区切り文字が付くので、`outDir + "grooveHist_img1.png"` のように保存に使える。
 4. 1周分のスクリプトでは、手順2と同じ `runConditions` の出力を `cycleConditions` にも渡す。画像の数やしきい値などを2回書かないためである。cycleResult に保存する `conditions` の形は、今までと同じになる。
@@ -362,6 +379,7 @@ results/figures/<発表名>/paper/                              原稿用の図�
 EXPERIMENT_NAME = "multiGroove";   % results/ の下の実験名（上の一覧から選ぶ）
 date  = "YYYY-MMDD";               % 実行した日（例 "2026-1124"）。書き換えないと resultDir が止める
 LABEL = "hist5";                   % 説明（付けないなら ""）
+PURPOSE = "";                      % 実行の目的。書かないと resultDir が止める（「実験の目的の書き方」）
 
 runCond = runConditions(NumImages=NUM_IMAGES, NumSegments=NUM_SEGMENTS, LMask=L_MASK, ...
     Upsampling="origD", Methods=["centroid","localMax"], DThresh=D_THRESH, WidthThresh=WIDTH_THRESH, ...
@@ -370,7 +388,7 @@ runCond = runConditions(NumImages=NUM_IMAGES, NumSegments=NUM_SEGMENTS, LMask=L_
                     initLength=INIT_LENGTH, maxGapLength=MAX_GAP_LENGTH, minFitPoints=MIN_FIT_POINTS), ...
     Histogram=struct(numGrooves=NUM_GROOVES, binWidth=BIN_WIDTH, thHistRatio=TH_HIST_RATIO, bandTol=BAND_TOL), ...
     PolyDegree=POLY_DEGREE, DetrendScope="photo", Rpm=RPM, AmpDiv=AMP_DIV);
-outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="grooveHist_Ncycle", Images=filenames_new, InputFiles=PREV_RESULT_PATH);
 expDir = experimentDir(proj.RootFolder, date);   % 1周分のスクリプトだけ
 
@@ -384,7 +402,7 @@ cond = cycleConditions(runCond, Date=date, SaveDir=outDir, ExperimentDir=expDir,
 
 `resultDir` は、実行記録を次のように書く。
 
-- 何の実行か（`experiment`・`run`・`script`・`note`）、読んだ入力（`inputs`）、実験条件（`conditions`）、実行した環境（`meta`）の順に、上から読む順に並べる。普段読むのは上の3つで、`meta` は後からコードをたどるときに使う。
+- 何の実行か（`experiment`・`run`・`purpose`・`script`・`note`）、読んだ入力（`inputs`）、実験条件（`conditions`）、実行した環境（`meta`）の順に、上から読む順に並べる。普段読むのは上の3つで、`meta` は後からコードをたどるときに使う。
 - MATLAB の `jsonencode`（`PrettyPrint=true`）で、UTF-8（BOM なし）で書く。`jsondecode` で読み戻せる。
 - 値は `"fitLength": 60` のようにそのまま書き、`{"value": 60}` のようには包まない。
 - 一覧は、要素が1つでも配列（`["..."]`）で書く。`NaN` は `null` になる。
@@ -392,15 +410,16 @@ cond = cycleConditions(runCond, Date=date, SaveDir=outDir, ExperimentDir=expDir,
 - `conditions` は、処理の順に並べた決まったグループに分ける。渡さなかった引数のグループは書かない。
 - キーの名前は、スクリプトの定数名を camelCase にしたもの（`D_THRESH` なら `dThresh`）にする。`trackGroove` などの関数の引数に当たる値は、引数名に合わせる（`TRACK_TOL` なら `tolerance`）。普段見ている定数と、そのまま対応させるためである。
 - 入れ子は3段（`conditions.grooveSelection.tracking`）までにする。長さの単位は、元の画像の px である。
-- JSON に書ききれない複雑な実験条件（手順の意図、試行錯誤の経緯など）は、別の文書にまとめる。`note` には、その文書への参照や一言の説明を書いてよい。
+- 実行の目的は `purpose` に書く（「実験の目的の書き方」）。JSON に書ききれない複雑な実験条件（手順の意図、試行錯誤の経緯など）は、別の文書にまとめる。`note` には、その文書や issue への参照、一言の説明を書いてよい。
 
 表の「元の引数」は、`resultDir`・`runConditions`・`collectMeta` の引数と、そこへ渡すスクリプトの定数である。
 
 | キー | 型 | 意味・単位 | 元の引数（スクリプトの定数） | 書く条件 |
 | --- | --- | --- | --- | --- |
-| `schemaVersion` | 数 | 実行記録の形の版（下の「版ごとの違い」）。最初は 1 | — | いつも |
+| `schemaVersion` | 数 | 実行記録の形の版（下の「版ごとの違い」）。今は 2 | — | いつも |
 | `experiment` | 文字列 | 実験名 | `resultDir` の第2引数（`EXPERIMENT_NAME`） | いつも |
 | `run` | 文字列 | 実行フォルダの名前（`_<N>` を含む） | — | いつも |
+| `purpose` | 文字列 | 実行の目的（前後の空白は除く。「実験の目的の書き方」） | `Purpose`（`PURPOSE`。空ならエラー） | いつも（版 2 から） |
 | `script` | 文字列 | スクリプトのルートからのパス（`scripts/` の下で見つからなければ名前だけ） | `ScriptName` | いつも（渡さなければ `""`） |
 | `note` | 文字列 | 一言の説明、別の文書への参照 | `Note` | いつも |
 | `inputs.images` | 一覧 | 撮影画像のファイル名（拡張子なし） | `Images`（`filenames_new`） | いつも |
@@ -444,9 +463,10 @@ cond = cycleConditions(runCond, Date=date, SaveDir=outDir, ExperimentDir=expDir,
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "experiment": "multiGroove",
   "run": "2026-1028_hist5",
+  "purpose": "内側の溝を5本まで取り出せるかを確かめるため、ヒストグラムで取り出した5本の溝を自動追跡の1本目と比べる",
   "script": "scripts/grooveHist_Ncycle.m",
   "note": "",
   "inputs": {
@@ -482,6 +502,7 @@ cond = cycleConditions(runCond, Date=date, SaveDir=outDir, ExperimentDir=expDir,
 | 版 | 使い始め | 変えたこと |
 | --- | --- | --- |
 | 1 | 2026-11（issue #28） | 最初の形 |
+| 2 | 2026-12 | `run` の後ろに実行の目的 `purpose` を足した（`resultDir` の `Purpose`。空ならエラー）。版 1 のファイルには `purpose` が無い |
 
 ### 対応表（移す前の置き場所）
 

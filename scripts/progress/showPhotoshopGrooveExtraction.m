@@ -52,11 +52,12 @@ WIDTH_THRESH = 80; % 高解像度画像(8x)上での溝底幅の上限[px]
 EXPERIMENT_NAME = "photoshopUpscaling";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";                       % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL = "";                               % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                             % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 
 runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめる（runInfo.json に書く）
     Region=struct(imgIndex=IMG_INDEX, rowRange=ROW_RANGE, colRange=COL_RANGE), ...
     Upsampling="origD", Methods=["centroid","localMax"], DThresh=D_THRESH, WidthThresh=WIDTH_THRESH);
-dir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+dir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="showPhotoshopGrooveExtraction", Images="DSC1111-0000"+num2str(IMG_INDEX)+["-8x","-ori"]);
 
 %% 図1: 高解像度化を行った画像の一部分

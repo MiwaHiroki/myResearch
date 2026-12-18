@@ -12,8 +12,9 @@ function [outDir, runInfo] = resultDir(rootFolder, experiment, date, conditions,
 %   EXPERIMENT_NAME = "multiGroove";   % README の「実験名の一覧」から選ぶ
 %   date = "YYYY-MMDD";                % 実行した日（例 "2026-1124"）に書き換える
 %   LABEL = "hist5";                   % 説明（付けないなら ""）
+%   PURPOSE = "";                      % 実行の目的（何と何を比べるか）。実行のたびに書く
 %   runCond = runConditions(LMask=L_MASK, Upsampling="origD", ...);
-%   outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+%   outDir = resultDir(proj.RootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
 %       ScriptName="grooveHist_Ncycle", Images=filenames_new, InputFiles=PREV_RESULT_PATH);
 %   saveas(fig, outDir + "grooveHist_img1.png");   % 戻り値の末尾には区切り文字が付く
 %
@@ -24,6 +25,8 @@ function [outDir, runInfo] = resultDir(rootFolder, experiment, date, conditions,
 %   conditions - runConditions の出力（条件を書かないなら struct()）
 %
 % name-value 引数:
+%   Purpose    - 実行の目的。何を確かめるために、何と何を比べるかを1〜2文で書く（必須。
+%                既定 "" のままならエラー。目的の分からない実行を残さないため）
 %   Label      - 説明（既定 ""）。詳細は "_" でつなぐ（"evaluation_polyDegree"）。
 %                各部分は英数字だけで、数字だけの部分は使えない（_2 などの番号と
 %                見分けるため）
@@ -47,6 +50,7 @@ function [outDir, runInfo] = resultDir(rootFolder, experiment, date, conditions,
 %   resultDir:invalidDate       date が YYYY-MMDD の形でないか、暦に無い日付（エラー）
 %   resultDir:invalidExperiment 実験名が camelCase でないか "figures"（エラー）
 %   resultDir:invalidLabel      説明の形が違う（エラー）
+%   resultDir:purposeNotSet     Purpose が空か空白だけ（エラー）
 %   resultDir:folderExists      同じ名前のフォルダがあり、_<N> を付けた（警告）
 %   resultDir:scriptNotFound    ScriptName のスクリプトが見つからないか2つ以上ある（警告）
 % JSON にできない値（関数ハンドルなど）が conditions にあれば、jsonencode のエラーで止まり、
@@ -59,6 +63,7 @@ function [outDir, runInfo] = resultDir(rootFolder, experiment, date, conditions,
         experiment (1,1) string
         date (1,1) string
         conditions (1,1) struct
+        opts.Purpose (1,1) string = ""   % 必須（空ならエラー）
         opts.Label (1,1) string = ""
         opts.ScriptName (1,1) string = ""
         opts.Images string = strings(0,1)
@@ -66,12 +71,13 @@ function [outDir, runInfo] = resultDir(rootFolder, experiment, date, conditions,
         opts.Note (1,1) string = ""
     end
 
-    SCHEMA_VERSION = 1;   % runInfo.json の形の版。キーの名前や入れ子を変えたら上げる（README の版の表）
+    SCHEMA_VERSION = 2;   % runInfo.json の形の版。キーの名前や入れ子を変えたら上げる（README の版の表）
 
-    % --- 1〜3. 日付・実験名・説明を確かめる（何も作る前に） ---
+    % --- 1〜3. 日付・実験名・説明・目的を確かめる（何も作る前に） ---
     checkDate(date);
     checkExperiment(experiment);
     checkLabel(opts.Label);
+    checkPurpose(opts.Purpose);
 
     % --- 4. フォルダ名を決める ---
     baseName = date;
@@ -103,6 +109,7 @@ function [outDir, runInfo] = resultDir(rootFolder, experiment, date, conditions,
     runInfo.schemaVersion = SCHEMA_VERSION;
     runInfo.experiment    = experiment;
     runInfo.run           = runName;
+    runInfo.purpose       = strtrim(opts.Purpose);
     runInfo.script        = scriptPath(rootFolder, opts.ScriptName);
     runInfo.note          = opts.Note;
     runInfo.inputs        = struct( ...
@@ -180,6 +187,17 @@ function checkLabel(label)
         error("resultDir:invalidLabel", ...
             "説明 ""%s"" は使えません。""_"" で区切った各部分を英数字だけにし、" + ...
             "数字だけの部分を作らないでください（例 ""evaluation_polyDegree""）。", label);
+    end
+end
+
+
+function checkPurpose(purpose)
+% 実行の目的が書いてあるか確かめる。results/ を後から見たとき（research-hub の実験の一覧など）に、
+% 何のための実行か分からないものを残さないため。
+    if strtrim(purpose) == ""
+        error("resultDir:purposeNotSet", ...
+            "Purpose が空です。スクリプトの冒頭の PURPOSE に、この実行の目的" + ...
+            "（何を確かめるために、何と何を比べるか）を書いてください。");
     end
 end
 

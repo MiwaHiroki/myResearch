@@ -65,6 +65,7 @@ ZOOM_SEC = [0.30 0.32];
 EXPERIMENT_NAME = "bilateralFilter";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";                    % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL = "1cycle";                      % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                          % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 
 % 溝の選択（p1,p2）を読み込む過去の結果。全条件で同じ溝を見たいので手動選択（ginput）は使わない。
 PREV_RESULT_PATH = fullfile(rootFolder,"experiments","2026-0807","cycleResult_rsmplD_2026-0807.mat");
@@ -77,7 +78,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
     Selection="manual", ReplayFrom=PREV_RESULT_PATH, ...
     Manual=struct(thHist=TH_HIST, tol=tol, binWidth=binWidth, hPrl=h_prl));
 % 戻り値の末尾には区切り文字が付く（saveas/saveAudioが文字列連結するため）
-saveDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+saveDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="bilateralOri_centroid_1cycle", Images=filenames_new, InputFiles=PREV_RESULT_PATH);
 
 %% 溝の選択（p1,p2）を過去の結果から読み込む

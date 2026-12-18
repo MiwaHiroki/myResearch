@@ -55,6 +55,7 @@ MARKER_SIZE = 5;
 EXPERIMENT_NAME = "bilateralFilter";   % results/ の下の実験名（README の「実験名の一覧」から選ぶ）
 date = "YYYY-MMDD";                    % 実行した日（例 "2026-1124"）。書き換えないと resultDir がエラーで止める
 LABEL = "photoshop8x";                 % 実行フォルダの説明（付けないなら ""）
+PURPOSE = "";                          % 実行の目的（何を確かめるために、何と何を比べるか）。書かないと resultDir がエラーで止める
 
 % Photoshop で拡大した画像をそのまま使い、暗度は高解像度化しない（origD）。
 % 元画像（*-ori.png）は大きさを読むだけに使う
@@ -64,7 +65,7 @@ runCond = runConditions( ...      % 冒頭の定数を実験条件にまとめ�
     Bilateral=struct(kernelSizes=KERNEL_SIZES, spatialSigmas=SPATIAL_SIGMAS, ...
                      degreeOfSmoothing=DEGREE_OF_SMOOTHING), ...
     Upsampling="origD", Methods="centroid", DThresh=D_THRESH, WidthThresh=W_TH_8X);
-saveDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, ...
+saveDir = resultDir(rootFolder, EXPERIMENT_NAME, date, runCond, Label=LABEL, Purpose=PURPOSE, ...
     ScriptName="bilateral8x_centroid", ...
     Images="DSC1111-0000"+num2str(IMG_INDEX)+["-8x","-ori"]);
 TAG = "photoshop8x";

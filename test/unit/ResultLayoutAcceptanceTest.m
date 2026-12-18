@@ -13,7 +13,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
 
     properties (Constant)
         % runInfo.json の最上位のキーの順（plan.md 4.3）
-        TOP_KEYS = ["schemaVersion","experiment","run","script","note","inputs","conditions","meta"]
+        TOP_KEYS = ["schemaVersion","experiment","run","purpose","script","note","inputs","conditions","meta"]
         % runConditions の出力のグループの順（plan.md 4.2.2）
         GROUP_ORDER = ["region","segmentation","preprocessing","upsampling","grooveBottom", ...
             "grooveSelection","detrend","audio","other"]
@@ -90,7 +90,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
 
         function testRunFolderWithoutLabel(testCase)
             % results/<実験名>/<日付>/ を作り、末尾に区切り文字の付いた絶対パスを返す
-            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", struct());
+            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行");
             expected = fullfile(testCase.root, "results", "grooveTracking", "2026-1124");
             testCase.verifyTrue(isfolder(expected), "実行フォルダ results/grooveTracking/2026-1124 ができていない");
             testCase.verifyEqual(string(outDir), expected + filesep, ...
@@ -100,7 +100,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
 
         function testRunFolderWithLabel(testCase)
             % 説明は日付の後ろに _ でつなぐ。詳細も _ でつなげる
-            outDir = resultDir(testCase.root, "grooveTracking", "2026-1014", struct(), ...
+            outDir = resultDir(testCase.root, "grooveTracking", "2026-1014", struct(), Purpose="テストの実行", ...
                 Label="evaluation_polyDegree");
             expected = fullfile(testCase.root, "results", "grooveTracking", "2026-1014_evaluation_polyDegree");
             testCase.verifyTrue(isfolder(expected), "実行フォルダ 2026-1014_evaluation_polyDegree ができていない");
@@ -112,13 +112,13 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
         function testSameNameGetsNumberAndWarning(testCase)
             % 同じ名前があれば _2、_3 を付けて警告する。先にあるフォルダの runInfo.json は書き換えない
             expDir = fullfile(testCase.root, "results", "multiGroove");
-            first = resultDir(testCase.root, "multiGroove", "2026-1028", struct(), Label="hist5");
+            first = resultDir(testCase.root, "multiGroove", "2026-1028", struct(), Purpose="テストの実行", Label="hist5");
             firstText = fileread(fullfile(first, "runInfo.json"));
 
             second = testCase.verifyWarning(@() resultDir(testCase.root, "multiGroove", "2026-1028", ...
-                struct(), Label="hist5"), "resultDir:folderExists");
+                struct(), Purpose="テストの実行", Label="hist5"), "resultDir:folderExists");
             third = testCase.verifyWarning(@() resultDir(testCase.root, "multiGroove", "2026-1028", ...
-                struct(), Label="hist5"), "resultDir:folderExists");
+                struct(), Purpose="テストの実行", Label="hist5"), "resultDir:folderExists");
             testCase.verifyEqual(string(second), fullfile(expDir, "2026-1028_hist5_2") + filesep);
             testCase.verifyEqual(string(third), fullfile(expDir, "2026-1028_hist5_3") + filesep);
             testCase.verifyEqual(string(testCase.readRunInfo(second).run), "2026-1028_hist5_2", ...
@@ -127,15 +127,15 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
                 "先にあったフォルダの runInfo.json が書き換えられた");
 
             % 説明が無いときも同じ
-            resultDir(testCase.root, "multiGroove", "2026-1104", struct());
+            resultDir(testCase.root, "multiGroove", "2026-1104", struct(), Purpose="テストの実行");
             again = testCase.verifyWarning(@() resultDir(testCase.root, "multiGroove", "2026-1104", ...
-                struct()), "resultDir:folderExists");
+                struct(), Purpose="テストの実行"), "resultDir:folderExists");
             testCase.verifyEqual(string(again), fullfile(expDir, "2026-1104_2") + filesep);
         end
 
         function testDateNotSet(testCase)
             % 日付を書き換えずに実行したら止め、何も作らない
-            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "YYYY-MMDD", struct()), ...
+            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "YYYY-MMDD", struct(), Purpose="テストの実行"), ...
                 "resultDir:dateNotSet");
             testCase.verifyEmpty(testCase.runInfoFiles(), "日付が未設定なのに runInfo.json を書いた");
         end
@@ -143,7 +143,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
         function testInvalidDate(testCase)
             % YYYY-MMDD の形でない日付、暦に無い日付はエラーにし、何も作らない
             for d = ["1028", "2026-1328", "2026-0230", "2026-0000", "26-1124", "2026-11-24", "2026_1124"]
-                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", d, struct()), ...
+                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", d, struct(), Purpose="テストの実行"), ...
                     "resultDir:invalidDate", "日付 """ + d + """ をエラーにしていない");
             end
             testCase.verifyEmpty(testCase.runInfoFiles(), "誤った日付なのに runInfo.json を書いた");
@@ -152,7 +152,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
         function testInvalidExperiment(testCase)
             % 実験名は camelCase。figures は図の置き場所なので使えない
             for e = ["figures", "MultiGroove", "multi-groove", "1cycle", "grooveTracking/sub"]
-                testCase.verifyError(@() resultDir(testCase.root, e, "2026-1124", struct()), ...
+                testCase.verifyError(@() resultDir(testCase.root, e, "2026-1124", struct(), Purpose="テストの実行"), ...
                     "resultDir:invalidExperiment", "実験名 """ + e + """ をエラーにしていない");
             end
             testCase.verifyEmpty(testCase.runInfoFiles());
@@ -161,7 +161,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
         function testInvalidLabel(testCase)
             % 説明の各部分は英数字だけ。数字だけの部分は _2 などの番号と見分けられないので使えない
             for lb = ["a b", "hist_2", "2", "hist-5", "評価"]
-                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), ...
+                testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行", ...
                     Label=lb), "resultDir:invalidLabel", "説明 """ + lb + """ をエラーにしていない");
             end
             testCase.verifyEmpty(testCase.runInfoFiles());
@@ -172,20 +172,22 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
     methods (Test)
 
         function testRunInfoTopKeysAndSchemaVersion(testCase)
-            % 先頭が "schemaVersion": 1 で、決まった順にキーが並ぶ。conditions は渡したとおりに書く
+            % 先頭が "schemaVersion": 2 で、決まった順にキーが並ぶ。conditions は渡したとおりに書く
+            % （版 2 で purpose を足した。README の「版ごとの違い」）
             cond = struct();
             cond.segmentation = struct("numImages", 8, "numSegments", 10, "lMask", 20);
             cond.detrend = struct("polyDegree", 9, "scope", "photo");
-            outDir = resultDir(testCase.root, "multiGroove", "2026-1028", cond, Label="hist5", ...
+            outDir = resultDir(testCase.root, "multiGroove", "2026-1028", cond, Purpose="テストの実行", Label="hist5", ...
                 Note="試しの実行");
             [info, txt] = testCase.readRunInfo(outDir);
 
             firstKey = regexp(txt, '"(\w+)"\s*:', 'tokens', 'once');
             testCase.verifyEqual(string(firstKey), "schemaVersion", "runInfo.json の先頭のキーが schemaVersion でない");
             testCase.verifyEqual(string(fieldnames(info))', testCase.TOP_KEYS, "最上位のキーの順が plan.md 4.3 と違う");
-            testCase.verifyEqual(info.schemaVersion, 1);
+            testCase.verifyEqual(info.schemaVersion, 2);
             testCase.verifyEqual(string(info.experiment), "multiGroove");
             testCase.verifyEqual(string(info.run), "2026-1028_hist5");
+            testCase.verifyEqual(string(info.purpose), "テストの実行");
             testCase.verifyEqual(string(info.note), "試しの実行");
             testCase.verifyEqual(string(fieldnames(info.inputs))', ["images","files"]);
             testCase.verifyEqual(string(fieldnames(info.conditions))', ["segmentation","detrend"]);
@@ -197,7 +199,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
 
         function testRunInfoIsUtf8WithoutBom(testCase)
             % UTF-8（BOM なし）で書き、日本語の note を読み戻せる
-            outDir = resultDir(testCase.root, "multiGroove", "2026-1028", struct(), Note="N周分（テスト）");
+            outDir = resultDir(testCase.root, "multiGroove", "2026-1028", struct(), Purpose="テストの実行", Note="N周分（テスト）");
             fid = fopen(fullfile(outDir, "runInfo.json"), "r");
             testCase.assertGreaterThan(fid, 0, "runInfo.json を開けない");
             firstByte = fread(fid, 1, "*uint8");
@@ -215,7 +217,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
             cond = struct();
             cond.grooveBottom = struct("methods", {{"centroid"}}, "dThresh", 0.6);
             cond.grooveSelection = struct("method", "manual", "replayFrom", absMat);
-            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", cond, ...
+            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", cond, Purpose="テストの実行", ...
                 Images="DSC1111-00001-ori", InputFiles=[absMat; ""]);
             [info, txt] = testCase.readRunInfo(outDir);
 
@@ -242,23 +244,23 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
             writelines("x = 1;", fullfile(arcDir, "fooScript.m"));
 
             lastwarn("");
-            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), ScriptName="fooScript");
+            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行", ScriptName="fooScript");
             [~, warnId] = lastwarn;
             testCase.verifyNotEqual(string(warnId), "resultDir:scriptNotFound", ...
                 "archive の中の同じ名前のスクリプトも数えて、見つからない扱いにしている");
             testCase.verifyEqual(string(testCase.readRunInfo(outDir).script), "scripts/sub/fooScript.m");
 
             outDir2 = testCase.verifyWarning(@() resultDir(testCase.root, "grooveTracking", "2026-1125", ...
-                struct(), ScriptName="noSuchScript"), "resultDir:scriptNotFound");
+                struct(), Purpose="テストの実行", ScriptName="noSuchScript"), "resultDir:scriptNotFound");
             testCase.verifyEqual(string(testCase.readRunInfo(outDir2).script), "noSuchScript.m");
 
-            outDir3 = resultDir(testCase.root, "grooveTracking", "2026-1126", struct());
+            outDir3 = resultDir(testCase.root, "grooveTracking", "2026-1126", struct(), Purpose="テストの実行");
             testCase.verifyEqual(string(testCase.readRunInfo(outDir3).script), "");
         end
 
         function testMeta(testCase)
             % meta は createdAt・git（commit・branch・dirty）・matlabRelease・computerName の順
-            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", struct());
+            outDir = resultDir(testCase.root, "grooveTracking", "2026-1124", struct(), Purpose="テストの実行");
             m = testCase.readRunInfo(outDir).meta;
             testCase.verifyEqual(string(fieldnames(m))', ["createdAt","git","matlabRelease","computerName"]);
             testCase.verifyMatches(string(m.createdAt), "^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$", ...
@@ -271,7 +273,7 @@ classdef ResultLayoutAcceptanceTest < matlab.unittest.TestCase
         function testUnencodableValueLeavesNoFolder(testCase)
             % JSON にできない値があればエラーにし、空のフォルダを残さない
             cond = struct("other", struct("f", @sin));
-            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", cond), ?MException);
+            testCase.verifyError(@() resultDir(testCase.root, "grooveTracking", "2026-1124", cond, Purpose="テストの実行"), ?MException);
             testCase.verifyFalse(isfolder(fullfile(testCase.root, "results", "grooveTracking", "2026-1124")), ...
                 "JSON にできない値で止まったのに、実行フォルダが残っている");
         end
